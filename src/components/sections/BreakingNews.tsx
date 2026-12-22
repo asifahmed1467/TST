@@ -26,10 +26,11 @@ export function BreakingNews() {
   if (closed || !items.length) return null;
   const cur = items[i % items.length];
   return (
+    <div className="pointer-events-none fixed inset-x-0 top-[4.6rem] z-40 flex justify-center px-2.5 sm:top-[4.9rem]">
     <motion.aside
       aria-label="Breaking news" initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.2, type: 'spring', stiffness: 120, damping: 16 }}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-      className="glass fixed left-1/2 top-[4.9rem] z-40 flex w-[min(94vw,640px)] -translate-x-1/2 items-center gap-3 overflow-hidden py-2 pl-2 pr-1"
+      className="glass pointer-events-auto flex w-full max-w-[640px] min-w-0 items-center gap-2 overflow-hidden py-1.5 pl-1.5 pr-1 sm:gap-3 sm:py-2 sm:pl-2"
       style={{ boxShadow: '0 0 40px -10px var(--aura-3), 0 0 60px -20px var(--aura-1)' }}
     >
       <span className="relative flex shrink-0 items-center gap-1.5 rounded-lg bg-aura-3 px-2.5 py-1.5 font-display text-[11px] font-black uppercase tracking-widest text-void">
@@ -42,13 +43,14 @@ export function BreakingNews() {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: '50% 50%' }}
             className="flex h-11 items-center gap-3">
             {cur.image ? <img src={cur.image} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" /> : null}
-            <span className="truncate text-sm font-semibold text-text-hi">{cur.headline}</span>
+            <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-text-hi sm:truncate sm:text-sm">{cur.headline}</span>
           </motion.div>
         </AnimatePresence>
       </Link>
       <span className="hidden shrink-0 font-mono text-[11px] text-text-mid sm:inline">{(i % items.length) + 1}/{items.length}</span>
       <button type="button" onClick={() => setClosed(true)} aria-label="Dismiss news" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-text-mid hover:text-text-hi">✕</button>
     </motion.aside>
+    </div>
   );
 }
 

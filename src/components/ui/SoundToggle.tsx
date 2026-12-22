@@ -5,7 +5,7 @@ import { useAppStore } from '@/store/useAppStore';
 
 const BARS = [0.6, 1, 0.75, 0.9];
 
-/** Equalizer icon wired to audioOn. Controls the phonk track (src/lib/music.ts). */
+/** Equalizer icon wired to audioOn. Controls the background track (src/lib/music.ts). */
 export function SoundToggle({ className = '' }: { className?: string }) {
   const audioOn = useAppStore((s) => s.audioOn);
   const toggle = useAppStore((s) => s.toggleAudio);

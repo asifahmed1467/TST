@@ -39,6 +39,9 @@ function HeroFallbackCSS() {
   );
 }
 
+/** Phones/touch get the CSS hero (no live WebGL scene): the 3D scene is the single most expensive thing on the page. */
+const TOUCH = typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
+
 export function Hero() {
   const webglOk = useAppStore((s) => s.webglOk);
   const setWebglOk = useAppStore((s) => s.setWebglOk);
@@ -69,7 +72,7 @@ export function Hero() {
       className="hero-stick flex flex-col justify-end overflow-hidden px-5 pb-24 pt-28 md:justify-center md:px-10 md:pb-28"
     >
       <div data-hero="scene" className="absolute inset-0" aria-hidden="true">
-        {section && webglOk ? (
+        {section && webglOk && !TOUCH ? (
           <SceneBoundary fallback={fallback}>
             <Suspense fallback={fallback}>
               <HeroScene ref={sceneRef} className="absolute inset-0" eventSource={section} />

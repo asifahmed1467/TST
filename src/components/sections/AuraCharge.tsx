@@ -1,6 +1,6 @@
 // Home "Aura charge": a CSS-3D orb of rotating gold/cyan rings that tilts toward the pointer and ramps up on scroll-in.
 // Pure transforms (GPU composited); static under reduced motion.
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
@@ -11,7 +11,31 @@ const RINGS = [
   { s: 0.46, c: 'var(--aura-3)', a: [360, 0], d: 9, tilt: 45 },
 ];
 
+const isTouch = () => typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
+
+/** Phones: no framer values / scroll hooks / glows — two CSS-animated rings, compositor only. */
+function AuraChargeLite() {
+  return (
+    <section aria-labelledby="charge-title" className="relative grid min-h-[70vh] place-items-center overflow-hidden px-5 py-20">
+      <div aria-hidden className="absolute left-1/2 top-1/2 h-[80vmin] w-[80vmin] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--aura-1) 34%, transparent), transparent 70%)' }} />
+      <div aria-hidden className="relative h-[62vmin] w-[62vmin]" style={{ perspective: 700 }}>
+        <span className="absolute inset-0 rounded-full border-2 [animation:charge-a_12s_linear_infinite]" style={{ borderColor: 'var(--aura-1)' }} />
+        <span className="absolute inset-[16%] rounded-full border-2 [animation:charge-b_9s_linear_infinite]" style={{ borderColor: 'var(--aura-2)' }} />
+        <span className="absolute inset-[38%] rounded-full" style={{ background: 'radial-gradient(circle, #fff, var(--aura-1) 55%, transparent 72%)', animation: 'charge-core 2.4s ease-in-out infinite' }} />
+      </div>
+      <div className="absolute inset-x-0 bottom-10 text-center">
+        <h2 id="charge-title" className="eyebrow">Aura level</h2>
+        <p className="mt-2 font-display text-5xl font-black"><span className="aura-headline" data-text="+9999">+9999</span></p>
+      </div>
+    </section>
+  );
+}
+
 export function AuraCharge() {
+  return useMemo(isTouch, []) ? <AuraChargeLite /> : <AuraChargeFull />;
+}
+
+function AuraChargeFull() {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const mx = useMotionValue(0), my = useMotionValue(0);

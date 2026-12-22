@@ -735,3 +735,19 @@
 
 /* 3D-transformed sections must never widen the layout viewport on phones (Chrome zooms out on overflow-x). */
 main#main { overflow-x: clip; }
+
+/* ---- Phones / touch: strip the effects that force full-layer re-rasterising while scrolling ---- */
+@media (pointer: coarse), (max-width: 768px) {
+  .grain { display: none; }
+  .aura-headline::before { display: none; filter: none; }
+  .aura-headline--split[data-ready='true'] { filter: none; }
+  /* soft glow blobs: a baked radial mask instead of a live gaussian blur */
+  .blur-3xl, .blur-2xl { filter: none !important; --tw-blur: ; -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); }
+  [style*='drop-shadow'], svg[style*='filter'] { filter: none !important; }
+  * { mix-blend-mode: normal !important; }
+}
+
+@keyframes charge-a { from { transform: rotateX(68deg) rotateZ(0); } to { transform: rotateX(68deg) rotateZ(360deg); } }
+@keyframes charge-b { from { transform: rotateX(30deg) rotateZ(360deg); } to { transform: rotateX(30deg) rotateZ(0); } }
+@keyframes charge-core { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { [class*='charge-'] { animation: none !important; } }

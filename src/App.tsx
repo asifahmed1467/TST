@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { AuraSky } from './motion/cinema/AuraSky';
 import { AuraField } from './motion/cinema/AuraField';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -28,6 +29,8 @@ function RouteFallback() {
   return <div className="min-h-[100dvh] bg-void" aria-busy="true" />;
 }
 
+const isTouch = typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
+
 export default function App() {
   const location = useLocation();
   useLenis();
@@ -36,7 +39,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {!/^\/(squad|player)(\/|$)/.test(location.pathname) ? <Suspense fallback={null}><ScrollWorld /></Suspense> : null}
+      {isTouch ? (/^\/($|squad|player)/.test(location.pathname) ? null : <AuraSky />) : !/^\/(squad|player)(\/|$)/.test(location.pathname) ? <Suspense fallback={null}><ScrollWorld /></Suspense> : null}
       <AuraField />
       <GrainOverlay />
       <CustomCursor />

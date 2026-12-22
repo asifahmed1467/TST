@@ -3,7 +3,7 @@ import { Volume2 } from 'lucide-react';
 import { musicBlocked } from '@/lib/music';
 import { useAppStore } from '@/store/useAppStore';
 
-/** Shown only while the browser is blocking autoplay: any tap/click/key anywhere starts the phonk. */
+/** Shown only while the browser is blocking autoplay: any tap/click/key anywhere starts the music. */
 export function MusicPrompt() {
   const blocked = useSyncExternalStore(musicBlocked.subscribe, musicBlocked.get, () => false);
   const loaderDone = useAppStore((s) => s.loaderDone);

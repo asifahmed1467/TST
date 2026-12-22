@@ -1,9 +1,9 @@
-// Background phonk track. Starts automatically when the site opens; browsers block audible
+// Background music track (public/sounds/aura-farming.mp3). Starts automatically when the site opens; browsers block audible
 // autoplay until a user gesture, so if play() is rejected we start on the first
 // pointer/key/touch event. Muting (SoundToggle) persists in localStorage and is respected.
 import { useAppStore } from '@/store/useAppStore';
 
-const SRC = '/sounds/phonk.mp3';
+const SRC = '/sounds/aura-farming.mp3';
 const TARGET = 0.6;
 let el: HTMLAudioElement | null = null;
 let started = false;

@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+*.local
+raw-photos/*
+!raw-photos/.gitkeep
+
+.vercel
+.env*
+
+test-results
+playwright-report
+dist-*
+.claude

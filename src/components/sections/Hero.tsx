@@ -1,3 +1,4 @@
+import '@/styles/hero-lite.css';
 // Hero (§4.2): lazy 3D aura core behind an HTML overlay. Overlay is real DOM text/links;
 // the canvas is aria-hidden. eventSource = section so hover/click reach the sphere through the overlay.
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
@@ -18,6 +19,25 @@ const HeroScene = lazy(() => import('@/three/scenes/HeroScene'));
  * HANDOFF: importing that named export statically would pull the whole three chunk into the entry,
  * so it is duplicated here until it lives in a three-free module.
  */
+const SHARDS = Array.from({ length: 12 }, (_, i) => ({ x: `${6 + ((i * 37) % 88)}%`, d: `${7 + (i % 5) * 1.6}s`, delay: `${-(i * 0.9)}s`, s: 0.7 + (i % 4) * 0.25, dx: `${((i % 3) - 1) * 28}px`, c2: i % 3 === 0 }));
+const STREAKS = [{ y: '22%', delay: '0s' }, { y: '46%', delay: '-1.8s' }, { y: '60%', delay: '-3.2s' }];
+
+/** Phone hero background: pure CSS (transform/opacity only), so it stays smooth without WebGL. */
+function HeroPhoneBg() {
+  return (
+    <div aria-hidden className="hl pointer-events-none">
+      <div className="hl-sweep" />
+      <div className="hl-floor"><div className="hl-grid" /></div>
+      <div className="hl-orb" />
+      <div className="hl-ringwrap"><div className="hl-ring hl-r3" /><div className="hl-ring hl-r2" /><div className="hl-ring hl-r1" /></div>
+      {STREAKS.map((t) => <div key={t.y} className="hl-streak" style={{ ['--y' as string]: t.y, ['--delay' as string]: t.delay }} />)}
+      {SHARDS.map((h, i) => (
+        <div key={i} className={`hl-shard${h.c2 ? ' c2' : ''}`} style={{ ['--x' as string]: h.x, ['--d' as string]: h.d, ['--delay' as string]: h.delay, ['--s' as string]: h.s, ['--dx' as string]: h.dx }} />
+      ))}
+    </div>
+  );
+}
+
 function HeroFallbackCSS() {
   const orb = useRef<HTMLDivElement>(null);
   useBreathe(orb);
@@ -62,7 +82,7 @@ export function Hero() {
   useHeroCinematic(runwayRef, sectionRef, sceneRef, overlayRef);
   const runway = (isMobileTier() ? fxHero.pinVh.mobile : fxHero.pinVh.desktop) + 1;
 
-  const fallback = <HeroFallbackCSS />;
+  const fallback = TOUCH ? <HeroPhoneBg /> : <HeroFallbackCSS />;
 
   return (
     <div ref={runwayRef} data-hero-pin className="hero-pin" style={{ ['--hero-runway' as string]: runway }}>

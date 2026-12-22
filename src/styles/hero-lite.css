@@ -1,0 +1,58 @@
+/* Phone hero background: transform/opacity only (compositor-driven), no blur, no canvas, no WebGL. */
+.hl { position: absolute; inset: 0; overflow: hidden; contain: strict; }
+.hl > * { position: absolute; will-change: transform, opacity; backface-visibility: hidden; }
+
+/* slow rotating light sweep */
+.hl-sweep { left: 50%; top: 34%; width: 190vmax; height: 190vmax; margin: -95vmax 0 0 -95vmax; opacity: .5;
+  background: conic-gradient(from 0deg, transparent 0 8%, color-mix(in srgb, var(--aura-1) 34%, transparent) 12%, transparent 18% 58%, color-mix(in srgb, var(--aura-2) 30%, transparent) 63%, transparent 69%);
+  animation: hl-spin 26s linear infinite; }
+
+/* breathing orb */
+.hl-orb { left: 50%; top: 34%; width: 78vw; height: 78vw; max-width: 24rem; max-height: 24rem; margin: calc(min(78vw, 24rem) / -2) 0 0 calc(min(78vw, 24rem) / -2); border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--legend) 70%, transparent) 0, color-mix(in srgb, var(--aura-1) 55%, transparent) 22%, color-mix(in srgb, var(--aura-2) 28%, transparent) 48%, transparent 70%);
+  animation: hl-breathe 5s ease-in-out infinite; }
+
+/* tilted 3D rings */
+.hl-ringwrap { left: 50%; top: 34%; width: 0; height: 0; perspective: 700px; }
+.hl-ring { position: absolute; border-radius: 50%; border: 2px solid transparent; transform-style: preserve-3d; }
+.hl-r1 { width: 62vw; height: 62vw; max-width: 20rem; max-height: 20rem; margin: calc(min(62vw, 20rem) / -2) 0 0 calc(min(62vw, 20rem) / -2);
+  border-color: color-mix(in srgb, var(--aura-1) 85%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--aura-1) 60%, transparent), inset 0 0 18px color-mix(in srgb, var(--aura-1) 40%, transparent); animation: hl-ring-a 14s linear infinite; }
+.hl-r2 { width: 86vw; height: 86vw; max-width: 27rem; max-height: 27rem; margin: calc(min(86vw, 27rem) / -2) 0 0 calc(min(86vw, 27rem) / -2);
+  border-color: color-mix(in srgb, var(--aura-2) 70%, transparent) transparent color-mix(in srgb, var(--aura-2) 70%, transparent) transparent; animation: hl-ring-b 19s linear infinite; }
+.hl-r3 { width: 108vw; height: 108vw; max-width: 34rem; max-height: 34rem; margin: calc(min(108vw, 34rem) / -2) 0 0 calc(min(108vw, 34rem) / -2);
+  border-color: transparent color-mix(in srgb, var(--aura-3) 65%, transparent) transparent color-mix(in srgb, var(--aura-3) 65%, transparent); animation: hl-ring-c 24s linear infinite; }
+
+/* floor grid in perspective, scrolling toward the viewer */
+.hl-floor { left: -50%; right: -50%; bottom: 0; height: 46%; perspective: 360px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, #000 15%, transparent 95%); mask-image: linear-gradient(to top, #000 15%, transparent 95%); }
+.hl-grid { left: 0; right: 0; top: -100%; bottom: 0; height: 300%;
+  transform-origin: 50% 0; transform: rotateX(62deg);
+  background-image: linear-gradient(color-mix(in srgb, var(--aura-1) 55%, transparent) 1.5px, transparent 1.5px), linear-gradient(90deg, color-mix(in srgb, var(--aura-2) 45%, transparent) 1.5px, transparent 1.5px);
+  background-size: 56px 56px; animation: hl-grid 2.6s linear infinite; }
+
+/* rising shards */
+.hl-shard { bottom: -8%; width: 10px; height: 16px; left: var(--x); opacity: 0; border-radius: 2px;
+  background: linear-gradient(160deg, var(--legend), var(--aura-1)); box-shadow: 0 0 10px color-mix(in srgb, var(--aura-1) 70%, transparent);
+  transform: translate3d(0, 0, 0) rotate(45deg) scale(var(--s)); animation: hl-rise var(--d) linear var(--delay) infinite; }
+.hl-shard.c2 { background: linear-gradient(160deg, #fff, var(--aura-2)); box-shadow: 0 0 10px color-mix(in srgb, var(--aura-2) 70%, transparent); }
+
+/* horizontal energy streaks */
+.hl-streak { left: -40%; width: 40%; height: 2px; top: var(--y); opacity: 0; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--aura-2) 90%, transparent), transparent);
+  animation: hl-streak 4.5s ease-in var(--delay) infinite; }
+
+@keyframes hl-spin { to { transform: rotate(360deg); } }
+@keyframes hl-breathe { 0%, 100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes hl-ring-a { from { transform: rotateX(70deg) rotateZ(0); } to { transform: rotateX(70deg) rotateZ(360deg); } }
+@keyframes hl-ring-b { from { transform: rotateX(28deg) rotateY(18deg) rotateZ(360deg); } to { transform: rotateX(28deg) rotateY(18deg) rotateZ(0); } }
+@keyframes hl-ring-c { from { transform: rotateX(78deg) rotateY(-14deg) rotateZ(0); } to { transform: rotateX(78deg) rotateY(-14deg) rotateZ(360deg); } }
+@keyframes hl-grid { from { transform: rotateX(62deg) translateY(0); } to { transform: rotateX(62deg) translateY(56px); } }
+@keyframes hl-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(45deg) scale(var(--s)); }
+  12% { opacity: .95; }
+  80% { opacity: .7; }
+  100% { opacity: 0; transform: translate3d(var(--dx), -78vh, 0) rotate(405deg) scale(var(--s)); }
+}
+@keyframes hl-streak { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 15% { opacity: .9; } 60% { opacity: 0; transform: translate3d(340%, 0, 0); } 100% { opacity: 0; transform: translate3d(340%, 0, 0); } }
+
+@media (prefers-reduced-motion: reduce) { .hl-sweep, .hl-orb, .hl-ring, .hl-grid, .hl-shard, .hl-streak { animation: none; } .hl-shard, .hl-streak { opacity: .4; } }

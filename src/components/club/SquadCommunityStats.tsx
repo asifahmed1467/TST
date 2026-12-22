@@ -46,7 +46,7 @@ export function SquadCommunityStats() {
           ]} />
         </div>
         <WdlBar w={club.wins} d={club.draws} l={club.losses} className="mt-4" />
-        <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="mt-6 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" style={{ perspective: 1400 }}>
           {list.map(({ p, l }, i) => <PlayerAuraCard key={`${tab}-${p.id}`} player={p} line={l} rank={i + 1} tone={tone} index={i} />)}
         </ul>
         {!list.length ? <p className="p-3 text-sm text-text-mid">No player data for this community yet.</p> : null}

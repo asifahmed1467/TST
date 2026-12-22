@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Volume2 } from 'lucide-react';
 import { musicBlocked } from '@/lib/music';
 import { useAppStore } from '@/store/useAppStore';
@@ -7,7 +7,14 @@ import { useAppStore } from '@/store/useAppStore';
 export function MusicPrompt() {
   const blocked = useSyncExternalStore(musicBlocked.subscribe, musicBlocked.get, () => false);
   const loaderDone = useAppStore((s) => s.loaderDone);
-  if (!blocked || !loaderDone) return null;
+  const [gone, setGone] = useState(false);
+  const visible = blocked && loaderDone;
+  useEffect(() => {
+    if (!visible) return;
+    const t = setTimeout(() => setGone(true), 6000); // don't sit on top of page buttons
+    return () => clearTimeout(t);
+  }, [visible]);
+  if (!visible || gone) return null;
   return (
     <div
       role="status"

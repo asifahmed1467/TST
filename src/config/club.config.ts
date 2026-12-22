@@ -39,5 +39,5 @@ export const club: ClubConfig = {
     { title: 'Welcome', text: 'Receive your jersey number and enter the squad.' },
   ],
   defaultFormation: '4-3-3',
-  siteUrl: 'https://example.com',
+  siteUrl: 'https://the-scout-of-titans.vercel.app',
 };

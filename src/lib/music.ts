@@ -28,7 +28,7 @@ function audio(): HTMLAudioElement {
   if (!el) {
     el = new Audio(SRC);
     el.loop = true;
-    el.preload = 'auto';
+    el.preload = 'none';
     el.volume = 0;
   }
   return el;
@@ -79,7 +79,12 @@ export function initMusic(): () => void {
   const removeGestures = () => events.forEach((e) => window.removeEventListener(e, gesture));
   events.forEach((e) => window.addEventListener(e, gesture, { passive: true }));
 
-  if (on()) void tryPlay().then((ok) => ok && removeGestures());
+  // Phones block autoplay anyway: don't download the 4 MB track until the first tap.
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  if (on()) {
+    if (touch) setBlocked(true);
+    else void tryPlay().then((ok) => ok && removeGestures());
+  }
 
   const unsub = useAppStore.subscribe((s, p) => {
     if (s.audioOn === p.audioOn) return;

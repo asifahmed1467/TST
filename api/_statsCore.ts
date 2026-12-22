@@ -29,7 +29,7 @@ export function validateSubmission(body: Record<string, unknown>, now = new Date
   const kind = KINDS.includes(body.kind as MatchKind) ? (body.kind as MatchKind) : 'friendly';
   const date = clean(body.date, 10) || dhakaDay(now);
   const t = Date.parse(date);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(t)) return { ok: false, error: 'Date is not valid.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== date) return { ok: false, error: 'Date is not valid.' };
   if (t > now.getTime() + 36 * 3600_000) return { ok: false, error: 'Date cannot be in the future.' };
   if (t < now.getTime() - 400 * 86400_000) return { ok: false, error: 'Date is too old.' };
   const opt = (v: unknown) => {

@@ -59,7 +59,7 @@ export function Navbar() {
             <ClubWordmark text="short" crestSize={32} wordClassName="text-lg sm:text-xl" />
           </Link>
 
-          <nav aria-label="Primary" className="hidden md:block">
+          <nav aria-label="Primary" className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {NAV_LINKS.filter((l) => l.to !== '/join').map((l) => (
                 <li key={l.to}>
@@ -95,13 +95,13 @@ export function Navbar() {
           <div className="flex items-center gap-2">
             <SoundToggle />
             <AccountButton />
-            <Link ref={joinRef} to="/join" className="btn-primary hidden !min-h-11 !min-w-11 !px-5 md:inline-flex">
+            <Link ref={joinRef} to="/join" className="btn-primary hidden !min-h-11 !min-w-11 !px-5 lg:inline-flex">
               Join
             </Link>
             <button
               ref={burgerRef}
               type="button"
-              className="relative grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-glass md:hidden"
+              className="relative grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-glass lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}

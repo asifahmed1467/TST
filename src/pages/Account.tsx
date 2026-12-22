@@ -27,6 +27,7 @@ export default function Account() {
       <PageMeta title="My account" description="Account settings" path="/account" noindex />
       <div className="glass glass--glow w-full max-w-md p-6 sm:p-8">
         <p className="eyebrow">My account</p>
+        {ready && !user ? <h1 className="sr-only">My account</h1> : null}
         {!ready ? <p className="mt-4 text-text-mid" aria-busy>Loading…</p>
           : !user ? <p className="mt-4 text-text-mid">Please <Link className="text-text-hi underline decoration-aura-1 underline-offset-4" to="/login?next=/account">log in</Link>.</p>
           : (

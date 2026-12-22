@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     const mail = mailEnabled();
 
     if (action === 'signup') {
-      if (limited(`su:${ip}`, 5, 3600_000)) return json({ error: 'Too many sign-ups from this network. Try later.' }, 429);
+      if (limited(`su:${ip}`, 15, 3600_000)) return json({ error: 'Too many sign-ups from this network. Try later.' }, 429);
       if (body.website) return json({ ok: true });
       const name = clean(body.name, 40);
       const slug = clean(body.playerSlug, 60);

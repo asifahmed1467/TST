@@ -85,7 +85,7 @@ export function SquadCommunityStats() {
             <div role="group" aria-label="Card size" className="glass inline-flex p-1">
               {(['compact', 'detailed'] as const).map((v) => (
                 <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
-                  className="min-h-9 rounded-xl px-3 text-xs font-bold uppercase tracking-wider text-text-mid aria-pressed:bg-white/15 aria-pressed:text-text-hi">{v === 'compact' ? 'Compact' : 'Detailed'}</button>
+                  className="min-h-11 rounded-xl px-3 text-xs font-bold uppercase tracking-wider text-text-mid aria-pressed:bg-white/15 aria-pressed:text-text-hi">{v === 'compact' ? 'Compact' : 'Detailed'}</button>
               ))}
             </div>
           </div>

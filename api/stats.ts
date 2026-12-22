@@ -1,5 +1,6 @@
 // Screenshot-submitted match results. GET lists them; POST adds one (already read + checked by the player in the browser).
 // Storage: Neon Postgres (matches) + Vercel Blob (screenshots). Adding a match needs an account.
+import { players } from '../src/data/players.js';
 import { put } from '@vercel/blob';
 import { getUser } from './_auth.js';
 import { ensureSchema, sql } from './_db.js';
@@ -63,6 +64,12 @@ export async function POST(request: Request) {
 
   const v = validateSubmission(body, new Date(now));
   if (!v.ok) return json({ error: v.error }, 400);
+  // The player's name always comes from the roster (or an admin-added player), never from the request.
+  await ensureSchema();
+  const rosterName = (players.find((p) => p.slug === v.value.slug)?.name)
+    ?? ((await sql`select data->>'name' as name from player_edits where slug = ${v.value.slug} and not hidden`)[0]?.name as string | undefined);
+  if (!rosterName) return json({ error: 'Unknown player.' }, 400);
+  v.value.player = rosterName;
   // A player adds stats only for their own player. First upload on an unlinked account claims that player.
   let linkNow = false;
   if (user.role !== 'admin') {
@@ -72,13 +79,13 @@ export async function POST(request: Request) {
   const oppClub = String(body.opponentClub ?? '').replace(/\s+/g, ' ').trim().slice(0, 60) || null;
 
   await ensureSchema();
-  if (linkNow) await sql`update users set player_slug = ${v.value.slug} where id = ${user.id}`;
   const today = await sql`select count(*)::int as n from matches where user_id = ${user.id} and (created_at at time zone 'Asia/Dhaka')::date = (now() at time zone 'Asia/Dhaka')::date`;
   if ((today[0].n as number) >= PER_PLAYER_PER_DAY) return json({ error: `You already added ${PER_PLAYER_PER_DAY} matches today. Come back tomorrow.` }, 429);
   const same = await sql`select slug, opponent, own, opp, date from matches where slug = ${v.value.slug} and date = ${v.value.date}`;
   const key = dedupKey(v.value);
   if (same.some((m) => dedupKey(m as { slug: string; opponent: string; own: number; opp: number; date: string }) === key)) return json({ error: 'This match was already added.' }, 409);
 
+  if (linkNow) await sql`update users set player_slug = ${v.value.slug} where id = ${user.id} and player_slug is null`;
   const id = `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   let image: string | undefined;
   const dataUrl = typeof body.image === 'string' ? body.image : '';

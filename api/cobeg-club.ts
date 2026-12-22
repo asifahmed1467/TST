@@ -17,6 +17,7 @@ export async function GET(request: Request) {
       if (fresh) return json({ id, name: hit[0].name, players: hit[0].players }, 200, 'public, s-maxage=3600');
       try {
         const r = await fetch(`https://cobegbd.com/api/club/mirror?id=${id}`, { signal: AbortSignal.timeout(9000), headers: { accept: 'application/json' } });
+        if (r.status === 404 || r.status === 400) return json({ error: 'Club not found' }, 404);
         if (!r.ok) throw new Error(`cobeg ${r.status}`);
         const d = (await r.json()) as { clubInfo?: { name?: string }; squad?: { name?: string }[] };
         const name = String(d.clubInfo?.name ?? '').slice(0, 80);

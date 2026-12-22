@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CountTiles, WdlBar } from '@/components/club/ClubBits';
+import { PlayerPhoto } from '@/components/ui/PlayerPhoto';
 import { GlassPanel } from '@/components/ui/GlassPanel';
 import { cobegClub, efobClub, getPlayerCommunity, overallClub, winRate, type Line } from '@/data/community';
 
@@ -46,25 +47,38 @@ export function SquadCommunityStats() {
           ]} />
         </div>
         <WdlBar w={club.wins} d={club.draws} l={club.losses} className="mt-4" />
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[480px] text-left text-sm">
-            <caption className="sr-only">Players ranked by matches in {tab}</caption>
-            <thead className="font-display text-xs uppercase tracking-wider text-text-mid">
-              <tr><th className="p-2">#</th><th className="p-2">Player</th><th className="p-2 text-right">M</th><th className="p-2 text-right">W</th><th className="p-2 text-right">D</th><th className="p-2 text-right">L</th><th className="p-2 text-right">Win %</th></tr>
-            </thead>
-            <tbody className="font-mono tabular-nums">
-              {list.map(({ p, l }, i) => (
-                <tr key={p.id} className="border-t border-white/10">
-                  <td className="p-2 text-text-mid">{i + 1}</td>
-                  <td className="p-2 font-sans font-semibold"><Link to={`/player/${p.slug}`} className="underline decoration-white/30 underline-offset-4 hover:decoration-[var(--aura-1)]">{p.name}</Link></td>
-                  <td className="p-2 text-right">{l.played}</td><td className="p-2 text-right">{l.wins}</td><td className="p-2 text-right">{l.draws}</td><td className="p-2 text-right">{l.losses}</td>
-                  <td className="p-2 text-right text-text-hi">{winRate(l)}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!list.length ? <p className="p-3 text-sm text-text-mid">No player data for this community yet.</p> : null}
-        </div>
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {list.map(({ p, l }, i) => {
+            const rate = winRate(l);
+            return (
+              <li key={p.id}>
+                <Link to={`/player/${p.slug}`} aria-label={`${p.name} — ${l.played} matches, ${rate}% win rate`}
+                  className="group relative block overflow-hidden rounded-2xl border border-white/10 bg-void-2/70 transition-transform duration-300 hover:-translate-y-1.5 focus-visible:-translate-y-1.5"
+                  style={{ ['--c' as string]: tone }}>
+                  <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-white/5 to-transparent">
+                    <PlayerPhoto player={p} className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+                    <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-void via-void/20 to-transparent" />
+                    <span className="absolute left-2 top-2 rounded-md bg-black/60 px-2 py-0.5 font-mono text-xs font-bold text-text-hi backdrop-blur">#{i + 1}</span>
+                    <span className="absolute right-2 top-2 rounded-md px-2 py-0.5 font-mono text-xs font-bold text-void" style={{ background: tone }}>{rate}%</span>
+                    <div className="absolute inset-x-0 bottom-0 p-3">
+                      <p className="truncate font-display text-sm font-bold leading-tight text-text-hi">{p.name}</p>
+                      <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-text-mid">{p.position} · #{p.jerseyNumber}</p>
+                    </div>
+                  </div>
+                  <div className="p-3">
+                    <dl className="grid grid-cols-4 gap-1 text-center font-mono tabular-nums">
+                      {([['M', l.played, 'var(--text-hi)'], ['W', l.wins, 'var(--aura-2)'], ['D', l.draws, 'var(--legend)'], ['L', l.losses, 'var(--aura-3)']] as const).map(([k, v, c]) => (
+                        <div key={k}><dt className="text-[10px] text-text-mid">{k}</dt><dd className="text-base font-bold" style={{ color: c }}>{v}</dd></div>
+                      ))}
+                    </dl>
+                    <WdlBar w={l.wins} d={l.draws} l={l.losses} className="mt-2.5 !h-1.5" />
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {!list.length ? <p className="p-3 text-sm text-text-mid">No player data for this community yet.</p> : null}
       </GlassPanel>
     </section>
   );

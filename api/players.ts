@@ -1,9 +1,9 @@
 // Admin-editable squad. The code's roster is the base; rows here override fields, hide players, or add new ones.
 // GET (public) lists the edits. PUT/DELETE/POST are admin only.
 import { put } from '@vercel/blob';
-import { getUser } from './_auth';
-import { ensureSchema, sql } from './_db';
-import { cleanPatch, completeNewPlayer, makeSlug, slugOk } from './_playerCore';
+import { getUser } from './_auth.js';
+import { ensureSchema, sql } from './_db.js';
+import { cleanPatch, completeNewPlayer, makeSlug, slugOk } from './_playerCore.js';
 
 const json = (data: unknown, status = 200, cache = 'no-store') =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': cache } });

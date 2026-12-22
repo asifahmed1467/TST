@@ -1,6 +1,6 @@
 // Email + password accounts. Passwords: scrypt hash. Session: HttpOnly cookie with an HMAC-signed token (no extra libraries).
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-import { ensureSchema, sql } from './_db';
+import { ensureSchema, sql } from './_db.js';
 
 export interface User { id: number; email: string; name: string; role: 'user' | 'admin'; playerSlug: string | null }
 const COOKIE = 'tst_session';

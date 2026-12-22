@@ -1,8 +1,8 @@
 // Fun "pack news" feed. GET lists latest posts; POST adds one (name, coins, player, optional picture).
 // Storage: Neon Postgres (posts) + Vercel Blob (pictures). Posting needs an account; each account can post 2 times per (Dhaka) day.
 import { put } from '@vercel/blob';
-import { getUser } from './_auth';
-import { ensureSchema, sql } from './_db';
+import { getUser } from './_auth.js';
+import { ensureSchema, sql } from './_db.js';
 
 const MAX_IMG = 1_500_000; // bytes after decode
 const hits = new Map<string, number[]>(); // best-effort per-instance rate limit

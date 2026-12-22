@@ -1,6 +1,6 @@
 // Account endpoint. GET = who am I. POST {action: signup | login | logout}.
-import { clearCookie, getUser, hashPassword, publicUser, sessionCookie, validEmail, validPassword, verifyPassword } from './_auth';
-import { ensureSchema, sql } from './_db';
+import { clearCookie, getUser, hashPassword, publicUser, sessionCookie, validEmail, validPassword, verifyPassword } from './_auth.js';
+import { ensureSchema, sql } from './_db.js';
 
 // eslint-disable-next-line no-control-regex
 const clean = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);

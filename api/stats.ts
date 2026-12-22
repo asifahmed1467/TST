@@ -1,9 +1,9 @@
 // Screenshot-submitted match results. GET lists them; POST adds one (already read + checked by the player in the browser).
 // Storage: Neon Postgres (matches) + Vercel Blob (screenshots). Adding a match needs an account.
 import { put } from '@vercel/blob';
-import { getUser } from './_auth';
-import { ensureSchema, sql } from './_db';
-import { dedupKey, validateSubmission, type SubmittedMatch } from './_statsCore';
+import { getUser } from './_auth.js';
+import { ensureSchema, sql } from './_db.js';
+import { dedupKey, validateSubmission, type SubmittedMatch } from './_statsCore.js';
 
 const MAX_IMG = 1_500_000;
 const PER_PLAYER_PER_DAY = 10;

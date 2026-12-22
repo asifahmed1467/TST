@@ -1,8 +1,8 @@
 // Creates (or resets) the admin account:  npx tsx --env-file=.env.local scripts/create-admin.ts <email> [password]
 // With no password a strong random one is generated and printed once. Nothing is stored in the repo.
 import { randomBytes } from 'node:crypto';
-import { hashPassword } from '../api/_auth';
-import { ensureSchema, sql } from '../api/_db';
+import { hashPassword } from '../api/_auth.js';
+import { ensureSchema, sql } from '../api/_db.js';
 
 const email = (process.argv[2] ?? '').toLowerCase();
 if (!email.includes('@')) { console.error('Usage: create-admin.ts <email> [password]'); process.exit(1); }

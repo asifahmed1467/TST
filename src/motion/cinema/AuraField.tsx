@@ -14,9 +14,17 @@ export function AuraField() {
     const ctx = cv?.getContext('2d');
     if (!cv || !ctx) return;
     let w = 0, h = 0, raf = 0, last = performance.now(), t = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const small = window.innerWidth < 768;
-    const N = reduced ? 0 : small ? 36 : 80;
+    const small = window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
+    const dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    const N = reduced ? 0 : small ? 22 : 80;
+    // Pre-rendered glow sprites (one per hue): drawImage is far cheaper than a new radial gradient per particle per frame.
+    const sprites = new Map<number, HTMLCanvasElement>();
+    for (const hue of [42, 190, 350]) {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const g = c.getContext('2d')!; const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, `hsla(${hue},100%,72%,1)`); gr.addColorStop(0.3, `hsla(${hue},100%,55%,.4)`); gr.addColorStop(1, `hsla(${hue},100%,50%,0)`);
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); sprites.set(hue, c);
+    }
     const mk = (spawn = false): Ember => ({
       x: Math.random() * w, y: spawn ? Math.random() * h : h + 10, r: 0.8 + Math.random() * 2.4,
       v: 14 + Math.random() * 38, sway: 8 + Math.random() * 26, ph: Math.random() * 6.28,
@@ -42,7 +50,7 @@ export function AuraField() {
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = 'lighter';
       // breathing halo rings from the bottom centre
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < (small ? 0 : 3); i++) {
         const k = ((t * 0.12 + i / 3) % 1), rad = k * Math.max(w, h) * 0.9;
         const g = ctx.createRadialGradient(w / 2, h * 1.05, rad * 0.86, w / 2, h * 1.05, rad);
         g.addColorStop(0, 'rgba(255,183,3,0)'); g.addColorStop(0.9, `rgba(255,183,3,${0.07 * (1 - k)})`); g.addColorStop(1, 'rgba(255,183,3,0)');
@@ -55,10 +63,11 @@ export function AuraField() {
         if (d2 < 22500) { const f = (1 - Math.sqrt(d2) / 150) * 60 * dt; e.x += (dx / (Math.sqrt(d2) || 1)) * f * 3; e.y += (dy / (Math.sqrt(d2) || 1)) * f; x = e.x + Math.sin(e.ph) * e.sway; }
         if (e.y < -10) Object.assign(e, mk());
         const fade = Math.min(1, e.y / (h * 0.25)) * e.life;
-        const g = ctx.createRadialGradient(x, e.y, 0, x, e.y, e.r * 6);
-        g.addColorStop(0, `hsla(${e.hue},100%,70%,${0.9 * fade})`); g.addColorStop(0.3, `hsla(${e.hue},100%,55%,${0.35 * fade})`); g.addColorStop(1, `hsla(${e.hue},100%,50%,0)`);
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, e.y, e.r * 6, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = Math.max(0, fade);
+        const sz = e.r * 12;
+        ctx.drawImage(sprites.get(e.hue)!, x - sz / 2, e.y - sz / 2, sz, sz);
       }
+      ctx.globalAlpha = 1;
       for (let i = bursts.length - 1; i >= 0; i--) {
         const b = bursts[i]; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= 0.96; b.vy *= 0.96; b.a -= dt * 1.2;
         if (b.a <= 0) { bursts.splice(i, 1); continue; }

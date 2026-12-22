@@ -29,7 +29,7 @@ export function AuraStage({ tone = 'var(--aura-1)' }: { tone?: string }) {
   const floorTilt = useTransform(sp, [0, 1], [74, 62]);
   const floorY = useTransform(sp, [0, 1], ['0%', '14%']);
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || window.matchMedia('(pointer: coarse)').matches) return;
     const h = (e: PointerEvent) => { px.set(e.clientX / window.innerWidth - 0.5); py.set(e.clientY / window.innerHeight - 0.5); };
     window.addEventListener('pointermove', h, { passive: true });
     return () => window.removeEventListener('pointermove', h);
@@ -53,6 +53,6 @@ export function AuraStage({ tone = 'var(--aura-1)' }: { tone?: string }) {
   );
 }
 
-function reducedCount() { return typeof window !== 'undefined' && window.innerWidth < 768 ? 8 : 16; }
+function reducedCount() { return typeof window !== 'undefined' && window.innerWidth < 768 ? 6 : 16; }
 
 export default AuraStage;

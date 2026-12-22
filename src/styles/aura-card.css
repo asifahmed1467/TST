@@ -1,26 +1,32 @@
-/* Per-player 3D aura card: spinning halo, floating embers, depth layers. GPU-only (transform/opacity). */
+/* Per-player 3D aura card. Animations stay paused until the card is "live" (hover, focus, or centred on a phone),
+   so 45 cards cost nothing at rest. Transform/opacity only. */
 .pac { --c: var(--aura-1); position: relative; transform-style: preserve-3d; }
-.pac__halo {
-  position: absolute; inset: -2px; border-radius: 1.1rem; z-index: 0; overflow: hidden; opacity: .55; transition: opacity .4s;
-}
+.pac__halo { position: absolute; inset: -2px; border-radius: 1.1rem; z-index: 0; overflow: hidden; opacity: .4; transition: opacity .4s; }
 .pac__halo::before {
-  content: ''; position: absolute; inset: -60%;
+  content: ''; position: absolute; inset: -60%; will-change: transform;
   background: conic-gradient(from 0deg, transparent 0 55%, var(--c) 72%, var(--aura-2) 82%, transparent 92%);
-  animation: pac-spin 6s linear infinite;
+  animation: pac-spin 6s linear infinite; animation-play-state: paused;
 }
-.pac:hover .pac__halo, .pac:focus-within .pac__halo { opacity: 1; }
 .pac__body { position: relative; z-index: 1; margin: 2px; border-radius: 1rem; background: color-mix(in srgb, var(--void-2) 94%, transparent); overflow: hidden; }
 .pac__rings { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; perspective: 600px; }
 .pac__ring {
   position: absolute; left: 50%; top: 38%; width: 120%; aspect-ratio: 1; margin: -60% 0 0 -60%; border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent); opacity: .35;
-  animation: pac-ring 9s linear infinite;
+  border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent); opacity: .3;
+  animation: pac-ring 9s linear infinite; animation-play-state: paused;
 }
 .pac__ring:nth-child(2) { width: 90%; margin: -45% 0 0 -45%; border-color: color-mix(in srgb, var(--aura-2) 70%, transparent); animation-duration: 13s; animation-direction: reverse; }
-.pac__ember { position: absolute; bottom: 30%; width: 4px; height: 4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px 2px var(--c); opacity: 0; animation: pac-ember 4.5s ease-in infinite; }
+.pac__ember { position: absolute; bottom: 30%; width: 4px; height: 4px; border-radius: 50%; background: var(--c); opacity: 0; animation: pac-ember 4.5s ease-in infinite; animation-play-state: paused; }
 .pac__glare { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0; transition: opacity .3s; }
+
+.pac:hover .pac__halo, .pac:focus-within .pac__halo, .pac--live .pac__halo { opacity: 1; }
 .pac:hover .pac__glare { opacity: 1; }
+.pac:hover .pac__halo::before, .pac:focus-within .pac__halo::before, .pac--live .pac__halo::before,
+.pac:hover .pac__ring, .pac:focus-within .pac__ring, .pac--live .pac__ring,
+.pac:hover .pac__ember, .pac:focus-within .pac__ember, .pac--live .pac__ember { animation-play-state: running; }
+.pac--live .pac__ember, .pac:hover .pac__ember { box-shadow: 0 0 10px 2px var(--c); }
+.pac--live { transform: translateZ(0) scale(1.015); transition: transform .5s cubic-bezier(.22,1,.36,1); }
+
 @keyframes pac-spin { to { transform: rotate(360deg); } }
 @keyframes pac-ring { from { transform: rotateX(68deg) rotateZ(0); } to { transform: rotateX(68deg) rotateZ(360deg); } }
 @keyframes pac-ember { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-160px) translateX(var(--dx, 10px)) scale(.2); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .pac__halo::before, .pac__ring, .pac__ember { animation: none; } .pac__ember { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pac__halo::before, .pac__ring, .pac__ember { animation: none; } }

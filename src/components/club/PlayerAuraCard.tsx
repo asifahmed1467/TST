@@ -1,5 +1,5 @@
 // Squad player card: pointer-tilt 3D, spinning aura halo, orbit rings + embers behind the photo, always-visible stats + bio.
-import { useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { WdlBar } from '@/components/club/ClubBits';
@@ -20,11 +20,20 @@ export function PlayerAuraCard({ player, line, rank, tone, index }: Props) {
   const ry = useSpring(useTransform(mx, [0, 1], [-12, 12]), { stiffness: 160, damping: 18 });
   const px = useTransform(mx, [0, 1], [-10, 10]);
   const glare = useTransform([mx, my], ([x, y]) => `radial-gradient(260px circle at ${Number(x) * 100}% ${Number(y) * 100}%, rgba(255,255,255,.55), transparent 60%)`);
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced || !window.matchMedia('(pointer: coarse)').matches) return;
+    // On touch screens the card crossing the middle band of the viewport becomes "live" (animations run only there).
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { rootMargin: '-38% 0px -38% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduced]);
   const rate = winRate(line);
   const bio = playerBio(player);
 
   const move = (e: PointerEvent) => {
-    if (reduced) return;
+    if (reduced || e.pointerType !== 'mouse') return;
     const b = ref.current!.getBoundingClientRect();
     mx.set((e.clientX - b.left) / b.width); my.set((e.clientY - b.top) / b.height);
   };
@@ -41,7 +50,7 @@ export function PlayerAuraCard({ player, line, rank, tone, index }: Props) {
       <motion.div style={{ rotateX: rx, rotateY: ry, transformStyle: 'preserve-3d' }}>
         <Link ref={ref} to={`/player/${player.slug}`} onPointerMove={move} onPointerLeave={leave}
           aria-label={`${player.name} — ${line.played} matches, ${rate}% win rate`}
-          className="pac block" style={{ ['--c' as string]: tone }}>
+          className={`pac block${live ? ' pac--live' : ''}`} style={{ ['--c' as string]: tone }}>
           <span aria-hidden className="pac__halo" />
           <div className="pac__body">
             <div className="relative aspect-[4/5] overflow-hidden">

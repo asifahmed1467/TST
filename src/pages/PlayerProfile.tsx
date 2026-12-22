@@ -1,4 +1,5 @@
 // /player/:slug (§5.2). Everything from selectors; unknown slug -> themed NotFound.
+import { getCommunityFor, winRate, type Line } from '@/data/community';
 import { useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, Facebook } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
@@ -202,6 +203,33 @@ function StatBars({ stats }: { stats: Player['stats'] }) {
   );
 }
 
+function CommunityRecord({ player }: { player: Player }) {
+  const { cobeg, efob } = getCommunityFor(player);
+  if (!cobeg && !efob) return null;
+  const col = (label: string, tone: string, l: Line | null) => (
+    <div className="glass px-5 py-5" style={{ boxShadow: `0 0 40px -22px ${tone}` }}>
+      <p className="font-mono text-xs uppercase tracking-[0.18em]" style={{ color: tone }}>{label}</p>
+      {l ? (
+        <>
+          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-text-hi">{l.played} <span className="text-sm text-text-mid">matches</span></p>
+          <p className="mt-1 font-mono text-sm text-text-mid">{l.wins}W · {l.draws}D · {l.losses}L · {winRate(l)}% win rate</p>
+        </>
+      ) : <p className="mt-2 text-sm text-text-mid">No data found for this player.</p>}
+    </div>
+  );
+  const total = { played: (cobeg?.played ?? 0) + (efob?.played ?? 0), wins: (cobeg?.wins ?? 0) + (efob?.wins ?? 0), draws: (cobeg?.draws ?? 0) + (efob?.draws ?? 0), losses: (cobeg?.losses ?? 0) + (efob?.losses ?? 0), gf: 0, ga: 0 };
+  return (
+    <Reveal as="section" aria-labelledby="community-title">
+      <SectionHeading id="community-title" eyebrow="By community" title="COBEG · eFOB · Overall" />
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        {col('COBEG', 'var(--aura-1)', cobeg)}
+        {col('eFOB', 'var(--aura-2)', efob)}
+        {col('Overall', 'var(--legend)', total)}
+      </div>
+    </Reveal>
+  );
+}
+
 function MatchRecord({ player }: { player: Player }) {
   const root = useRef<HTMLDivElement>(null);
   useStatsCountUp(root);
@@ -302,6 +330,7 @@ export default function PlayerProfile() {
           </Reveal>
         </div>
 
+        <CommunityRecord player={player} />
         <MatchRecord player={player} />
 
         {player.bio ? (

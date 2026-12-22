@@ -223,7 +223,7 @@ export function drawFrontLabel(ctx: CanvasRenderingContext2D, w: number, h: numb
   // badge
   ctx.beginPath();
   ctx.arc(66, 82, 44, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(5,3,10,0.72)';
+  ctx.fillStyle = 'rgba(4,6,13,0.72)';
   ctx.fill();
   ctx.lineWidth = 3;
   ctx.strokeStyle = accent;

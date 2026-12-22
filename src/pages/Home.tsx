@@ -2,6 +2,9 @@ import { Helmet } from 'react-helmet-async';
 import { AuraMarquee } from '@/motion/cinema/AuraMarquee';
 import { AuraSky } from '@/motion/cinema/AuraSky';
 import { club } from '@/config/club.config';
+import { AuraCharge } from '@/components/sections/AuraCharge';
+import { BreakingNews } from '@/components/sections/BreakingNews';
+import { CommunityHub } from '@/components/sections/CommunityHub';
 import { ClubRecord } from '@/components/sections/ClubRecord';
 import { Hero } from '@/components/sections/Hero';
 import { JoinCTA } from '@/components/sections/JoinCTA';
@@ -27,10 +30,13 @@ export default function Home() {
         <meta property="og:image" content={`${club.siteUrl}/og.jpg`} />
         <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
+      <BreakingNews />
       <Hero />
       <Manifesto />
+      <AuraCharge />
       <SquadShowcase />
       <StatsStrip />
+      <CommunityHub />
       <AuraMarquee />
       <Spotlight />
       <TacticsTeaser />

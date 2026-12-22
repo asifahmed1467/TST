@@ -3,6 +3,8 @@ export const NAV_LINKS = [
   { to: '/squad', label: 'Squad' },
   { to: '/tactics', label: 'Tactics' },
   { to: '/club', label: 'Club' },
+  { to: '/community', label: 'Community' },
+  { to: '/news', label: 'News' },
   { to: '/trophies', label: 'Trophies' },
   { to: '/join', label: 'Join' },
 ] as const;

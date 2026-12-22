@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { AuraField } from './motion/cinema/AuraField';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { GrainOverlay } from './components/layout/GrainOverlay';
@@ -18,6 +19,8 @@ const PlayerProfile = lazy(() => import('./pages/PlayerProfile'));
 const Tactics = lazy(() => import('./pages/Tactics'));
 const Trophies = lazy(() => import('./pages/Trophies'));
 const ClubStats = lazy(() => import('./pages/ClubStats'));
+const Community = lazy(() => import('./pages/Community'));
+const News = lazy(() => import('./pages/News'));
 const Join = lazy(() => import('./pages/Join'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -34,6 +37,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Suspense fallback={null}><ScrollWorld /></Suspense>
+      <AuraField />
       <GrainOverlay />
       <CustomCursor />
       <Loader />
@@ -50,6 +54,8 @@ export default function App() {
             <Route path="/tactics" element={<Tactics />} />
             <Route path="/trophies" element={<Trophies />} />
             <Route path="/club" element={<ClubStats />} />
+            <Route path="/community" element={<Community />} />
+            <Route path="/news" element={<News />} />
             <Route path="/join" element={<Join />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

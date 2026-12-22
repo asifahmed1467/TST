@@ -1,18 +1,18 @@
 /* Aura theme tokens §2.2 + §17. Seeded by lead-architect; owned by ui-engineer. */
 :root {
-  --void: #05030a;
-  --void-2: #0c0817;
+  --void: #04060d;
+  --void-2: #0a0e1a;
   --glass: rgba(255, 255, 255, 0.04);
   --glass-edge: rgba(255, 255, 255, 0.1);
 
-  --aura-1: #7b2fff;
-  --aura-2: #00e5ff;
-  --aura-3: #ff2e88;
-  --legend: #ffc940;
+  --aura-1: #ffb703;
+  --aura-2: #2fd8ff;
+  --aura-3: #ff4d6d;
+  --legend: #fff0a8;
 
-  --text-hi: #f4f1ff;
-  --text-mid: #a9a3c2;
-  --text-low: #7d769a; /* >= 4.5:1 on --void and --void-2 */
+  --text-hi: #fbf8ee;
+  --text-mid: #b4b8c8;
+  --text-low: #8088a0; /* >= 4.5:1 on --void and --void-2 */
 
   --grad-plasma: linear-gradient(135deg, var(--aura-1), var(--aura-2));
   --grad-nebula: linear-gradient(135deg, var(--aura-1), var(--aura-3));

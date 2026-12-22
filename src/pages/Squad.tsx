@@ -1,4 +1,5 @@
 // /squad — full roster (§5.1). All data via selectors; filters/sort are pure client state.
+import { SquadCommunityStats } from '@/components/club/SquadCommunityStats';
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PageMeta } from '@/components/ui/PageMeta';
@@ -116,6 +117,8 @@ export default function Squad() {
             </p>
           </PageHeader>
         </div>
+
+        <SquadCommunityStats />
 
         {/* Sticky glass controls */}
         <section

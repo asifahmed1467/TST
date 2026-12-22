@@ -48,7 +48,7 @@ export function BreakingNews() {
         </AnimatePresence>
       </Link>
       <span className="hidden shrink-0 font-mono text-[11px] text-text-mid sm:inline">{(i % items.length) + 1}/{items.length}</span>
-      <button type="button" onClick={() => setClosed(true)} aria-label="Dismiss news" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-text-mid hover:text-text-hi">✕</button>
+      <button type="button" onClick={() => setClosed(true)} aria-label="Dismiss news" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-text-mid hover:text-text-hi">✕</button>
     </motion.aside>
     </div>
   );

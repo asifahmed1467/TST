@@ -19,7 +19,7 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
     return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
   }, [open]);
 
-  if (!ready) return <span className="block h-11 w-11" aria-hidden />;
+  if (!ready) return <span className="block h-11 w-[5.25rem]" aria-hidden />; // same size as the Log in button, so nothing shifts when it appears
   if (!user) {
     return (
       <Link to={`/login?next=${encodeURIComponent(pathname)}`} className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 font-display text-xs font-bold uppercase tracking-wider text-text-hi transition-colors hover:border-white/40">

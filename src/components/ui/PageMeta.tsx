@@ -14,10 +14,11 @@ interface PageMetaProps {
 export function PageMeta({ title, description, path = '', image = '/og.jpg', noindex = false }: PageMetaProps) {
   const base = club.siteUrl.replace(/\/$/, '');
   const url = `${base}${path}`;
+  const full = title.includes(club.name) ? title : `${title} | ${club.name}`;
   const img = /^https?:/.test(image) ? image : `${base}${image}`;
   return (
     <Helmet>
-      <title>{title}</title>
+      <title>{full}</title>
       <meta name="description" content={description} />
       {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
       <meta property="og:type" content="website" />

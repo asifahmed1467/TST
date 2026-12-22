@@ -133,7 +133,7 @@ export default function Login() {
               <div className="relative">
                 <input name="password" type={show ? 'text' : 'password'} required minLength={8} maxLength={100} value={pw} onChange={(e) => setPw(e.target.value)}
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="At least 8 characters" className={`${field} pr-20`} />
-                <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} className="absolute right-1 top-1 min-h-10 rounded-xl px-3 text-xs font-bold uppercase tracking-wider text-text-mid hover:text-text-hi">{show ? 'Hide' : 'Show'}</button>
+                <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show} className="absolute right-0.5 top-0.5 min-h-11 rounded-xl px-3 text-xs font-bold uppercase tracking-wider text-text-mid hover:text-text-hi">{show ? 'Hide' : 'Show'}</button>
               </div>
               {mode === 'signup' && pw ? (
                 <div className="mt-2" aria-live="polite">
@@ -158,13 +158,13 @@ export default function Login() {
           </form>
           <p className="mt-5 text-center text-sm text-text-mid">
             {mode === 'login' ? 'New here? ' : 'Already have an account? '}
-            <button type="button" className="font-semibold text-text-hi underline decoration-aura-1 underline-offset-4" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}>
+            <button type="button" className="inline-flex min-h-11 items-center px-1 font-semibold text-text-hi underline decoration-aura-1 underline-offset-4" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}>
               {mode === 'login' ? 'Create an account' : 'Log in'}
             </button>
           </p>
           </>
           )}
-          <p className="mt-4 text-center text-xs text-text-mid"><Link to="/" className="underline underline-offset-4">Back to home</Link></p>
+          <p className="mt-4 text-center text-xs text-text-mid"><Link to="/" className="inline-flex min-h-11 items-center px-2 underline underline-offset-4">Back to home</Link></p>
         </section>
       </div>
     </main>

@@ -54,6 +54,7 @@ export default function App() {
       <CustomCursor />
       <Loader />
       <MusicPrompt />
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-full focus:bg-void focus:px-4 focus:py-2 focus:text-sm focus:text-text-hi">Skip to content</a>
       <Navbar />
       <PageTransition />
       <Suspense fallback={<RouteFallback />}>

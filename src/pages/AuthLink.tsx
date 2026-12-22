@@ -26,6 +26,7 @@ export default function AuthLink() {
   useEffect(() => {
     if (pathname !== '/verify' || ran.current) return; // links are single-use: never run twice (React strict mode)
     ran.current = true;
+    if (!token) { setError('This link is missing its code. Open the link from your email again.'); setState('error'); return; }
     verify(token).then(() => { setState('ok'); setTimeout(() => nav('/', { replace: true }), 2200); }).catch((e: Error) => { setError(e.message); setState('error'); });
   }, [pathname, token, verify, nav]);
 

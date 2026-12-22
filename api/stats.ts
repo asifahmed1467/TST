@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
   if (recent.length >= 6) return json({ error: 'Slow down. Try again in a minute.' }, 429);
-  hits.set(ip, [...recent, now]);
+  hits.set(ip, recent);
 
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return json({ error: 'Invalid request' }, 400); }
@@ -64,6 +64,7 @@ export async function POST(request: Request) {
 
   const v = validateSubmission(body, new Date(now));
   if (!v.ok) return json({ error: v.error }, 400);
+  hits.set(ip, [...recent, now]); // only well-formed attempts count toward the limit
   // The player's name always comes from the roster (or an admin-added player), never from the request.
   await ensureSchema();
   const rosterName = (players.find((p) => p.slug === v.value.slug)?.name)

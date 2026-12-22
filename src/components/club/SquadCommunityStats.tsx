@@ -4,6 +4,8 @@ import { CountTiles, WdlBar } from '@/components/club/ClubBits';
 import { PlayerAuraCard } from '@/components/club/PlayerAuraCard';
 import { PlayerAuraCardLite } from '@/components/club/PlayerAuraCardLite';
 import { GlassPanel } from '@/components/ui/GlassPanel';
+import { useSubmitted } from '@/store/useSubmittedStore';
+import { addLines } from '@/lib/stats';
 import { cobegClub, efobClub, getPlayerCommunity, overallClub, winRate, type Line } from '@/data/community';
 
 type Tab = 'overall' | 'cobeg' | 'efob';
@@ -19,14 +21,16 @@ const isTouch = () => typeof window !== 'undefined' && (window.matchMedia('(poin
 export function SquadCommunityStats() {
   const touch = useMemo(isTouch, []);
   const [tab, setTab] = useState<Tab>('overall');
-  const rows = useMemo(() => getPlayerCommunity(), []);
+  const base = useMemo(() => getPlayerCommunity(), []);
+  const sub = useSubmitted(overallClub);
+  const rows = useMemo(() => base.map((r) => ({ ...r, total: sub.bySlug[r.player.slug] ? addLines(r.total, sub.bySlug[r.player.slug]) : r.total })), [base, sub.bySlug]);
   const list = useMemo(
     () => rows.map((r) => ({ p: r.player, l: tab === 'overall' ? r.total : tab === 'cobeg' ? r.cobeg : r.efob }))
       .filter((x): x is { p: typeof x.p; l: Line } => !!x.l && x.l.played > 0)
       .sort((a, b) => b.l.played - a.l.played),
     [rows, tab],
   );
-  const club = CLUB[tab];
+  const club = tab === 'overall' ? sub.club : CLUB[tab];
   const tone = TABS.find((t) => t.id === tab)!.tone;
 
   return (

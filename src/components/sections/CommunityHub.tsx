@@ -5,6 +5,7 @@ import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Counter } from '@/components/ui/Counter';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { useSubmitted } from '@/store/useSubmittedStore';
 import { cobegClub, efobClub, overallClub, winRate, type Line } from '@/data/community';
 
 function TiltCard({ title, tag, line, tone, big }: { title: string; tag: string; line: Line; tone: string; big?: boolean }) {
@@ -42,12 +43,13 @@ function TiltCard({ title, tag, line, tone, big }: { title: string; tag: string;
 }
 
 export function CommunityHub() {
+  const { club: overall } = useSubmitted(overallClub);
   return (
     <section id="community" aria-labelledby="community-title" className="relative px-5 py-20 md:px-10 md:py-28">
       <Reveal className="mx-auto max-w-6xl">
         <SectionHeading id="community-title" eyebrow="Two communities" title="One club. Every arena." lead="COBEG and eFOB tracked separately — and combined." />
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <TiltCard big title="Overall" tag="COBEG + eFOB" line={overallClub} tone="#FFF0A8" />
+          <TiltCard big title="Overall" tag="COBEG + eFOB" line={overall} tone="#FFF0A8" />
           <TiltCard title="COBEG" tag="Community 1" line={cobegClub} tone="#FFB703" />
           <TiltCard title="eFOB" tag="Community 2" line={efobClub} tone="#2FD8FF" />
         </div>

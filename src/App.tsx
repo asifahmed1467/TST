@@ -22,6 +22,7 @@ const Trophies = lazy(() => import('./pages/Trophies'));
 const ClubStats = lazy(() => import('./pages/ClubStats'));
 const Community = lazy(() => import('./pages/Community'));
 const News = lazy(() => import('./pages/News'));
+const SubmitStats = lazy(() => import('./pages/SubmitStats'));
 const Join = lazy(() => import('./pages/Join'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -59,6 +60,7 @@ export default function App() {
             <Route path="/club" element={<ClubStats />} />
             <Route path="/community" element={<Community />} />
             <Route path="/news" element={<News />} />
+            <Route path="/submit-stats" element={<SubmitStats />} />
             <Route path="/join" element={<Join />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

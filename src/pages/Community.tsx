@@ -7,6 +7,8 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { PageMeta } from '@/components/ui/PageMeta';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { useSubmitted } from '@/store/useSubmittedStore';
+import { addLines } from '@/lib/stats';
 import { cobegClub, cobegSource, efobClub, efobSource, getPlayerCommunity, overallClub, updatedAt, winRate, type Line } from '@/data/community';
 
 const fmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' });
@@ -32,7 +34,9 @@ function Block({ id, eyebrow, title, line, note, tone }: { id: string; eyebrow: 
 const cell = (l: Line | null) => (l ? <>{l.played} <span className="text-text-mid">· {l.wins}W {l.draws}D {l.losses}L</span></> : <span className="text-text-mid">—</span>);
 
 export default function Community() {
-  const rows = useMemo(getPlayerCommunity, []);
+  const base = useMemo(getPlayerCommunity, []);
+  const sub = useSubmitted(overallClub);
+  const rows = useMemo(() => base.map((r) => ({ ...r, total: sub.bySlug[r.player.slug] ? addLines(r.total, sub.bySlug[r.player.slug]) : r.total })), [base, sub.bySlug]);
   const [q, setQ] = useState('');
   const shown = rows.filter((r) => r.player.name.toLowerCase().includes(q.trim().toLowerCase()));
   return (
@@ -40,7 +44,8 @@ export default function Community() {
       <PageMeta title="Community stats" description="Combined COBEG and eFOB stats for The Scout of Titans." path="/community" />
       <div className="mx-auto max-w-6xl">
         <PageHeader eyebrow="Two communities · one club" title="Community stats" lead="Every match across COBEG and eFOB — separate per community, plus the combined overall." />
-        <Block id="overall" eyebrow="Overall" title="Both communities combined" line={overallClub} tone="var(--legend)" note="COBEG + eFOB totals added together." />
+        <Block id="overall" eyebrow="Overall" title="Both communities combined" line={sub.club} tone="var(--legend)" note={sub.extra.played ? `COBEG + eFOB totals, plus ${sub.extra.played} match${sub.extra.played === 1 ? '' : 'es'} added from screenshots.` : 'COBEG + eFOB totals added together.'} />
+        <Link to="/submit-stats" className="btn-primary mt-4 inline-flex min-h-11 items-center px-6 font-display text-sm font-bold uppercase tracking-wider">Add your match screenshot</Link>
         <Block id="cobeg" eyebrow="Community 1" title="COBEG" line={cobegClub} tone="var(--aura-1)" note={`Live from ${cobegSource.replace('https://', '')}; refreshed twice a day.`} />
         <Block id="efob" eyebrow="Community 2" title="eFOB" line={efobClub} tone="var(--aura-2)" note={`Live from ${efobSource.replace('https://www.', '')}; refreshed twice a day.`} />
 

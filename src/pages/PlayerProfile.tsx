@@ -16,6 +16,7 @@ import { Counter } from '@/components/ui/Counter';
 import { YouTubeFacade } from '@/components/ui/YouTubeFacade';
 import { countryFlag, countryName } from '@/components/ui/countryFlag';
 import { club } from '@/config/club.config';
+import { useSubmitted } from '@/store/useSubmittedStore';
 import { getPlayerBySlug, getPrevNext } from '@/data/selectors';
 import { fx, stagger, useBreathe, useDrift, useIgnite, useOrbit, useParallax, useStatsCountUp } from '@/motion';
 import { useInViewOnce } from '@/hooks/useInViewOnce';
@@ -208,7 +209,10 @@ function StatBars({ stats }: { stats: Player['stats'] }) {
 
 function CommunityRecord({ player }: { player: Player }) {
   const { cobeg, efob } = getCommunityFor(player);
-  if (!cobeg && !efob) return null;
+  const sub = useSubmitted();
+  const mine = sub.bySlug[player.slug];
+  const mineAll = sub.matches.filter((m) => m.slug === player.slug);
+  if (!cobeg && !efob && !mineAll.length) return null;
   const col = (label: string, tone: string, l: Line | null) => (
     <div className="glass px-5 py-5" style={{ boxShadow: `0 0 40px -22px ${tone}` }}>
       <p className="font-mono text-xs uppercase tracking-[0.18em]" style={{ color: tone }}>{label}</p>
@@ -221,14 +225,22 @@ function CommunityRecord({ player }: { player: Player }) {
     </div>
   );
   const total = { played: (cobeg?.played ?? 0) + (efob?.played ?? 0), wins: (cobeg?.wins ?? 0) + (efob?.wins ?? 0), draws: (cobeg?.draws ?? 0) + (efob?.draws ?? 0), losses: (cobeg?.losses ?? 0) + (efob?.losses ?? 0), gf: 0, ga: 0 };
+  const overall = mine ? { ...total, played: total.played + mine.played, wins: total.wins + mine.wins, draws: total.draws + mine.draws, losses: total.losses + mine.losses } : total;
+  const goals = mineAll.reduce((a, m) => a + (m.goals ?? 0), 0), assists = mineAll.reduce((a, m) => a + (m.assists ?? 0), 0);
   return (
     <Reveal as="section" aria-labelledby="community-title">
       <SectionHeading id="community-title" eyebrow="By community" title="COBEG · eFOB · Overall" />
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {col('COBEG', 'var(--aura-1)', cobeg)}
         {col('eFOB', 'var(--aura-2)', efob)}
-        {col('Overall', 'var(--legend)', total)}
+        {col('Overall', 'var(--legend)', overall)}
       </div>
+      {mineAll.length ? (
+        <p className="mt-3 font-mono text-xs text-text-mid">
+          Includes {mine?.played ?? 0} match{(mine?.played ?? 0) === 1 ? '' : 'es'} added from screenshots ({mineAll.length} submitted{goals || assists ? `, ${goals} goals, ${assists} assists` : ''}).
+        </p>
+      ) : null}
+      <Link to="/submit-stats" className="mt-3 inline-flex min-h-11 items-center font-display text-xs font-bold uppercase tracking-wider text-text-hi underline decoration-aura-1 underline-offset-4">Add a match screenshot</Link>
     </Reveal>
   );
 }

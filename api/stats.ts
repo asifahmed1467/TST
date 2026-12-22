@@ -63,6 +63,11 @@ export async function POST(request: Request) {
 
   const v = validateSubmission(body, new Date(now));
   if (!v.ok) return json({ error: v.error }, 400);
+  // Players may only add their own stats; admins can add for anyone.
+  if (user.role !== 'admin' && v.value.slug !== user.playerSlug) {
+    return json({ error: user.playerSlug ? 'You can only add stats for your own player.' : 'Your account is not linked to a squad player yet. Ask an admin to link it.' }, 403);
+  }
+  const oppClub = String(body.opponentClub ?? '').replace(/\s+/g, ' ').trim().slice(0, 60) || null;
 
   await ensureSchema();
   const today = await sql`select count(*)::int as n from matches where user_id = ${user.id} and (created_at at time zone 'Asia/Dhaka')::date = (now() at time zone 'Asia/Dhaka')::date`;
@@ -85,7 +90,7 @@ export async function POST(request: Request) {
   }
 
   const c = v.value;
-  await sql`insert into matches (id, user_id, slug, player, opponent, own, opp, result, kind, counted, date, goals, assists, image)
-    values (${id}, ${user.id}, ${c.slug}, ${c.player}, ${c.opponent}, ${c.own}, ${c.opp}, ${c.result}, ${c.kind}, ${c.counted}, ${c.date}, ${c.goals ?? null}, ${c.assists ?? null}, ${image ?? null})`;
+  await sql`insert into matches (id, user_id, slug, player, opponent, own, opp, result, kind, counted, date, goals, assists, image, opponent_club)
+    values (${id}, ${user.id}, ${c.slug}, ${c.player}, ${c.opponent}, ${c.own}, ${c.opp}, ${c.result}, ${c.kind}, ${c.counted}, ${c.date}, ${c.goals ?? null}, ${c.assists ?? null}, ${image ?? null}, ${oppClub})`;
   return json({ match: { id, ...c, image, createdAt: new Date(now).toISOString() } as SubmittedMatch }, 201);
 }

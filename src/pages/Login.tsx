@@ -30,6 +30,8 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pw, setPw] = useState('');
+  const [nameVal, setNameVal] = useState('');
+  const [playerSlug, setPlayerSlug] = useState('');
   const pv = usePlayersVersion();
   const players = useMemo(() => getAllPlayers().slice().sort((a, b) => a.name.localeCompare(b.name)), [pv]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = (() => { const n = params.get('next') ?? '/'; return n.startsWith('/') && !n.startsWith('//') ? n : '/'; })();
@@ -123,7 +125,7 @@ export default function Login() {
           <form onSubmit={submit} className="mt-6 grid gap-4" noValidate={false}>
             {mode === 'signup' ? (
               <label className="block"><span className={lab}>Your name</span>
-                <input name="name" required minLength={2} maxLength={40} autoComplete="name" placeholder="e.g. Asif Ahmed" className={field} /></label>
+                <input name="name" required minLength={2} maxLength={40} value={nameVal} onChange={(e) => setNameVal(e.target.value)} autoComplete="name" placeholder="e.g. Asif Ahmed" className={field} /></label>
             ) : null}
             <label className="block"><span className={lab}>Email</span>
               <input name="email" type="email" required autoComplete="email" inputMode="email" placeholder="you@example.com" className={field} /></label>
@@ -142,7 +144,7 @@ export default function Login() {
             </label>
             {mode === 'signup' ? (
               <label className="block"><span className={lab}>I am a squad player (optional)</span>
-                <select name="player" defaultValue="" className={field}>
+                <select name="player" value={playerSlug} onChange={(e) => { const v = e.target.value; setPlayerSlug(v); const pl = players.find((x) => x.slug === v); if (pl) setNameVal(pl.name); }} className={field}>
                   <option value="">No, I am a fan or guest</option>
                   {players.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
                 </select></label>

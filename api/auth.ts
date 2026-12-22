@@ -81,6 +81,10 @@ export async function POST(request: Request) {
       if (!validEmail(email)) return json({ error: 'Enter a valid email.' }, 400);
       if (!validPassword(password)) return json({ error: 'Password must be 8 to 100 characters.' }, 400);
       if (slug && !/^[a-z0-9-]{2,60}$/.test(slug)) return json({ error: 'Invalid player.' }, 400);
+      if (slug) {
+        const taken = await sql`select 1 from users where player_slug = ${slug} and email_verified limit 1`;
+        if (taken.length) return json({ error: 'That player already has an account. Ask an admin if it is yours.' }, 409);
+      }
       const dup = await sql`select id, email_verified from users where email = ${email}`;
       if (dup.length) {
         // An unverified, abandoned sign-up can be retried: resend the link instead of locking the email out.

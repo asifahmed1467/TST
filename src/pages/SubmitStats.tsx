@@ -9,7 +9,7 @@ import { topOpponents } from '@/data/clubStats';
 import { prepareImage } from '@/lib/news';
 import { readScreenshot } from '@/lib/ocr';
 import { parseScreen, type Sides } from '@/lib/ocrParse';
-import { KIND_LABEL, postMatch, searchOpponents, type MatchKind, type OppHit, type SubmittedMatch } from '@/lib/stats';
+import { KIND_LABEL, clubPlayers, postMatch, searchClubs, type ClubHit, type MatchKind, type SubmittedMatch } from '@/lib/stats';
 import { LoginGate, PostingAs } from '@/components/ui/LoginGate';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSubmittedStore } from '@/store/useSubmittedStore';
@@ -37,17 +37,36 @@ export default function SubmitStats() {
   const [busy, setBusy] = useState(false);
   const [sides, setSides] = useState<Sides | null>(null);
   const [mySide, setMySide] = useState<'left' | 'right'>('left');
-  const [hits, setHits] = useState<OppHit[]>([]);
+  const [clubQ, setClubQ] = useState('');
+  const [clubHits, setClubHits] = useState<ClubHit[]>([]);
+  const [club, setClub] = useState<ClubHit | null>(null);
+  const [roster, setRoster] = useState<string[]>([]);
+  const [rosterBusy, setRosterBusy] = useState(false);
+  const [typeOpp, setTypeOpp] = useState(false);
   const [saved, setSaved] = useState<SubmittedMatch | null>(null);
 
-  // Opponent type-ahead: all registered COBEG players and clubs.
+  const isAdmin = authUser?.role === 'admin';
+  const locked = !!authUser && !isAdmin;
+  const myPlayer = locked ? authUser?.playerSlug ?? '' : '';
+  useEffect(() => { if (locked) setSlug(myPlayer); }, [locked, myPlayer]);
+
+  // Step 1: find the opponent's club (all COBEG clubs).
   useEffect(() => {
-    const q = opponent.trim();
-    if (q.length < 2) { setHits([]); return; }
+    const q = clubQ.trim();
+    if (q.length < 2) { setClubHits([]); return; }
     const ctl = new AbortController();
-    const t = setTimeout(() => { searchOpponents(q, ctl.signal).then(setHits).catch(() => undefined); }, 250);
+    const t = setTimeout(() => { searchClubs(q, ctl.signal).then(setClubHits).catch(() => undefined); }, 250);
     return () => { clearTimeout(t); ctl.abort(); };
-  }, [opponent]);
+  }, [clubQ]);
+
+  // Step 2: once a club is chosen, load only that club's players (cached in our database).
+  function chooseClub(v: string) {
+    setClubQ(v);
+    const hit = clubHits.find((c) => c.name.toLowerCase() === v.trim().toLowerCase());
+    if (!hit) { setClub(null); setRoster([]); return; }
+    setClub(hit); setRosterBusy(true); setOpponent(''); setTypeOpp(false);
+    clubPlayers(hit.id).then(setRoster).catch((e: Error) => { setRoster([]); setTypeOpp(true); setError(e.message); }).finally(() => setRosterBusy(false));
+  }
 
   async function pick(f?: File) {
     setError(''); setNote('');
@@ -86,13 +105,13 @@ export default function SubmitStats() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const player = players.find((p) => p.slug === slug);
-    if (!player) return setError('Pick your name first.');
+    if (!player) return setError(locked ? 'Your account is not linked to a squad player yet. Ask an admin to link it.' : 'Pick the player first.');
     setBusy(true); setError('');
     try {
       const m = await postMatch({
         slug, player: player.name, opponent, own: own === '' ? NaN : Number(own), opp: opp === '' ? NaN : Number(opp),
         goals: goals === '' ? undefined : Number(goals), assists: assists === '' ? undefined : Number(assists),
-        kind, date, image: image || undefined, website: String(f.get('website') ?? ''),
+        kind, date, image: image || undefined, opponentClub: club?.name ?? (clubQ.trim() || undefined), website: String(f.get('website') ?? ''),
       });
       add(m); setSaved(m);
       setOpponent(''); setOwn(''); setOpp(''); setGoals(''); setAssists(''); setImage(''); setNote('');
@@ -108,18 +127,28 @@ export default function SubmitStats() {
         {!authReady ? null : !authUser ? <LoginGate what="add match stats" /> : (
         <form onSubmit={submit} className="glass mt-10 grid gap-4 p-5 md:grid-cols-2 md:p-7">
           <PostingAs />
-          <label className="block"><span className={label}>Your name</span>
-            <select required value={slug} onChange={(e) => setSlug(e.target.value)} className={input}>
-              <option value="">Choose your name…</option>
+          <label className="block"><span className={label}>{isAdmin ? 'Player (admin: any player)' : 'Your name'}</span>
+            <select required value={slug} disabled={locked} onChange={(e) => setSlug(e.target.value)} className={`${input} disabled:opacity-70`}>
+              <option value="">{locked ? 'No player linked to your account' : 'Choose the player…'}</option>
               {players.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
-            </select></label>
-          <label className="block"><span className={label}>Opponent name</span>
-            <input required list="opp-list" value={opponent} onChange={(e) => setOpponent(e.target.value)} maxLength={50} placeholder="Opponent or team" className={input} />
-            <datalist id="opp-list">
-              {hits.map((h) => <option key={`${h.type}${h.id}${h.name}`} value={h.name} label={h.type === 'club' ? 'Club' : `Player · ${h.club}`} />)}
-              {topOpponents.map((o) => <option key={o.team} value={o.team} label="Club" />)}
-            </datalist>
-            <span className="mt-1 block text-xs text-text-mid">Start typing: all COBEG players and clubs show up. Any other name also works.</span></label>
+            </select>
+            {locked ? <span className="mt-1 block text-xs text-text-mid">{myPlayer ? 'You can only add your own stats.' : 'Your account is not linked to a squad player, so you cannot add stats yet. Ask an admin to link it.'}</span> : null}</label>
+          <fieldset className="grid gap-3 md:col-span-2 md:grid-cols-2">
+            <legend className={label}>Opponent: 1) club, 2) player</legend>
+            <label className="block"><span className="mb-1 block text-xs text-text-mid">Step 1 · Opponent club</span>
+              <input list="club-list" value={clubQ} onChange={(e) => chooseClub(e.target.value)} maxLength={60} placeholder="Type a club, e.g. El Galacticos" className={input} />
+              <datalist id="club-list">{clubHits.map((c) => <option key={c.id} value={c.name} />)}</datalist></label>
+            <label className="block"><span className="mb-1 block text-xs text-text-mid">Step 2 · Opponent player</span>
+              {club && !typeOpp ? (
+                <select required value={opponent} disabled={rosterBusy} onChange={(e) => { if (e.target.value === '__other') { setTypeOpp(true); setOpponent(''); } else setOpponent(e.target.value); }} className={input}>
+                  <option value="">{rosterBusy ? 'Loading players…' : `Choose a ${club.name} player…`}</option>
+                  {roster.map((n) => <option key={n} value={n}>{n}</option>)}
+                  <option value="__other">Not listed: type a name</option>
+                </select>
+              ) : (
+                <input required value={opponent} onChange={(e) => setOpponent(e.target.value)} maxLength={50} placeholder={club ? 'Type the player name' : 'Pick a club first, or type a name'} className={input} />
+              )}</label>
+          </fieldset>
 
           <div className="md:col-span-2">
             <span className={label}>Match screenshot</span>

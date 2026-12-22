@@ -51,3 +51,14 @@ export async function searchOpponents(q: string, signal?: AbortSignal): Promise<
   if (!r.ok) return [];
   return ((await r.json()) as { results: OppHit[] }).results;
 }
+
+export interface ClubHit { id: string; name: string }
+export async function searchClubs(q: string, signal?: AbortSignal): Promise<ClubHit[]> {
+  const r = await fetch(`/api/cobeg-club?q=${encodeURIComponent(q)}`, { signal });
+  return r.ok ? ((await r.json()) as { clubs: ClubHit[] }).clubs : [];
+}
+export async function clubPlayers(id: string, signal?: AbortSignal): Promise<string[]> {
+  const r = await fetch(`/api/cobeg-club?id=${encodeURIComponent(id)}`, { signal });
+  if (!r.ok) throw new Error('Could not load that club right now.');
+  return ((await r.json()) as { players: string[] }).players;
+}

@@ -25,6 +25,9 @@ export function ensureSchema(): Promise<void> {
     await sql`create table if not exists auth_tokens (
       id serial primary key, user_id int not null references users(id) on delete cascade, kind text not null,
       token_hash text not null unique, expires_at timestamptz not null, used boolean not null default false, created_at timestamptz not null default now())`;
+    await sql`create table if not exists cobeg_clubs (
+      id text primary key, name text not null, players jsonb not null default '[]'::jsonb, updated_at timestamptz not null default now())`;
+    await sql`alter table matches add column if not exists opponent_club text`;
     await sql`create index if not exists news_created on news (created_at desc)`;
     await sql`create index if not exists matches_created on matches (created_at desc)`;
   })().catch((e) => { ready = undefined; throw e; });

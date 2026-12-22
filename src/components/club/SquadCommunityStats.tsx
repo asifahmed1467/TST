@@ -4,7 +4,6 @@ import { CountTiles, WdlBar } from '@/components/club/ClubBits';
 import { PlayerMiniCard } from '@/components/club/PlayerMiniCard';
 import { positionToGroup } from '@/data/selectors';
 import type { PositionGroup } from '@/types/player';
-import { PlayerAuraCard } from '@/components/club/PlayerAuraCard';
 import { PlayerAuraCardLite } from '@/components/club/PlayerAuraCardLite';
 import { GlassPanel } from '@/components/ui/GlassPanel';
 import { usePlayerEditsStore } from '@/store/usePlayerEditsStore';
@@ -20,10 +19,8 @@ const TABS: { id: Tab; label: string; tone: string }[] = [
 ];
 const CLUB: Record<Tab, Line> = { overall: overallClub, cobeg: cobegClub, efob: efobClub };
 
-const isTouch = () => typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
 
 export function SquadCommunityStats() {
-  const touch = useMemo(isTouch, []);
   const [tab, setTab] = useState<Tab>('overall');
   const editsVersion = usePlayerEditsStore((s) => s.version);
   const base = useMemo(() => getPlayerCommunity(), [editsVersion]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -100,9 +97,8 @@ export function SquadCommunityStats() {
           </ul>
         ) : (
           <ul className="mt-6 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" style={{ perspective: 1400 }}>
-            {shown.map(({ p, l }, i) => touch
-              ? <PlayerAuraCardLite key={`${tab}-${p.id}`} player={p} line={l} rank={i + 1} tone={tone} />
-              : <PlayerAuraCard key={`${tab}-${p.id}`} player={p} line={l} rank={i + 1} tone={tone} index={i} />)}
+            {/* The scroll-linked 3D version was too heavy for long lists: one light CSS card everywhere. */}
+            {shown.map(({ p, l }, i) => <PlayerAuraCardLite key={`${tab}-${p.id}`} player={p} line={l} rank={i + 1} tone={tone} />)}
           </ul>
         )}
         {!list.length ? <p className="p-3 text-sm text-text-mid">No player data for this community yet.</p> : !shown.length ? <p className="p-3 text-sm text-text-mid">No players match your search. <button type="button" className="underline underline-offset-4" onClick={() => { setQ(''); setGroup(null); }}>Clear filters</button></p> : null}

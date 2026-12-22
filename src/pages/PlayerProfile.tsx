@@ -1,4 +1,6 @@
 // /player/:slug (§5.2). Everything from selectors; unknown slug -> themed NotFound.
+import { ScrollAuraBackdrop } from '@/components/club/ScrollAuraBackdrop';
+import { playerBio } from '@/data/bios';
 import { getCommunityFor, winRate, type Line } from '@/data/community';
 import { useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, Facebook } from 'lucide-react';
@@ -311,6 +313,7 @@ export default function PlayerProfile() {
       />
       <ProfileHero player={player} />
 
+      <ScrollAuraBackdrop tone="var(--c)">
       <div className="mx-auto flex max-w-7xl flex-col gap-16 px-5 pb-20 md:gap-24 md:px-10 md:pb-28">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
           <Reveal as="section" aria-labelledby="info-title">
@@ -333,12 +336,10 @@ export default function PlayerProfile() {
         <CommunityRecord player={player} />
         <MatchRecord player={player} />
 
-        {player.bio ? (
-          <Reveal as="section" aria-labelledby="bio-title">
-            <SectionHeading id="bio-title" eyebrow="The story" title="Bio" />
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-mid">{player.bio}</p>
-          </Reveal>
-        ) : null}
+        <Reveal as="section" aria-labelledby="bio-title">
+          <SectionHeading id="bio-title" eyebrow="The story" title="Bio" />
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-mid">{playerBio(player).text}</p>
+        </Reveal>
 
         {highlights.length > 0 ? (
           <Reveal as="section" aria-labelledby="hl-title">
@@ -373,6 +374,7 @@ export default function PlayerProfile() {
           </Reveal>
         )}
       </div>
+      </ScrollAuraBackdrop>
 
       <div className="sticky bottom-0 z-40 flex gap-2 border-t border-white/10 bg-void-2 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
         {player.socials?.facebook ? (

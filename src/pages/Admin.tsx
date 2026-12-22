@@ -236,48 +236,9 @@ function Moderation({ toast }: { toast: (m: string) => void }) {
   );
 }
 
-interface AccountRow { id: number; email: string; name: string; role: string; playerSlug: string | null; verified: boolean }
-function UsersTab({ toast }: { toast: (m: string) => void }) {
-  const [rows, setRows] = useState<AccountRow[] | null>(null);
-  const [q, setQ] = useState('');
-  const roster = useMemo(() => base.slice().sort((a, b) => a.name.localeCompare(b.name)), []);
-  const load = useCallback(() => { api('GET', '/api/users').then((d) => setRows(d.users as AccountRow[])).catch((e: Error) => toast(e.message)); }, [toast]);
-  useEffect(() => { load(); }, [load]);
-  async function link(id: number, playerSlug: string) {
-    try { await api('PUT', '/api/users', { id, playerSlug }); toast('Saved'); load(); } catch (e) { toast((e as Error).message); }
-  }
-  async function remove(id: number) {
-    if (!confirm('Delete this account? Their posts stay.')) return;
-    try { await api('DELETE', `/api/users?id=${id}`); toast('Account deleted'); load(); } catch (e) { toast((e as Error).message); }
-  }
-  const shown = (rows ?? []).filter((r) => !q || `${r.name} ${r.email}`.toLowerCase().includes(q.toLowerCase()));
-  return (
-    <section aria-label="Accounts">
-      <p className="mb-3 text-sm text-text-mid">Link an account to its squad player. Players can only add stats for the player they are linked to; admins can add for anyone.</p>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or email" className={`${inp} mb-4 max-w-sm`} />
-      {!rows ? <p className="text-text-mid" aria-busy>Loading…</p> : (
-        <ul className="grid gap-3">
-          {shown.map((r) => (
-            <li key={r.id} className="glass grid items-center gap-3 p-4 md:grid-cols-[1.2fr_1fr_auto]">
-              <div className="min-w-0"><p className="truncate font-semibold text-text-hi">{r.name} {r.role === 'admin' ? <span className="text-xs text-aura-2">admin</span> : null}</p>
-                <p className="truncate text-xs text-text-mid">{r.email} · {r.verified ? 'verified' : 'unverified'}</p></div>
-              <select aria-label={`Linked player for ${r.name}`} value={r.playerSlug ?? ''} onChange={(e) => void link(r.id, e.target.value)} className={inp}>
-                <option value="">Not linked</option>
-                {roster.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
-              </select>
-              {r.role === 'admin' ? <span /> : <button type="button" onClick={() => void remove(r.id)} className="min-h-11 rounded-full border border-white/20 px-4 text-xs font-bold uppercase tracking-wider text-aura-3">Delete</button>}
-            </li>
-          ))}
-          {!shown.length ? <li className="text-text-mid">No accounts found.</li> : null}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 export default function Admin() {
   const { user, ready } = useAuthStore();
-  const [tab, setTab] = useState<'players' | 'moderation' | 'users'>('players');
+  const [tab, setTab] = useState<'players' | 'moderation'>('players');
   const [msg, setMsg] = useState('');
   const toast = useCallback((m: string) => { setMsg(m); setTimeout(() => setMsg(''), 3500); }, []);
 
@@ -293,12 +254,12 @@ export default function Admin() {
           : (
             <>
               <div role="tablist" aria-label="Admin sections" className="glass mt-6 inline-flex p-1">
-                {([['players', 'Players'], ['moderation', 'News & matches'], ['users', 'Accounts']] as const).map(([id, label]) => (
+                {([['players', 'Players'], ['moderation', 'News & matches']] as const).map(([id, label]) => (
                   <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)}
                     className="min-h-11 rounded-[14px] px-5 font-display text-xs font-bold uppercase tracking-wider text-text-mid aria-selected:bg-white/10 aria-selected:text-text-hi">{label}</button>
                 ))}
               </div>
-              <div className="mt-6">{tab === 'players' ? <PlayersTab toast={toast} /> : tab === 'users' ? <UsersTab toast={toast} /> : <Moderation toast={toast} />}</div>
+              <div className="mt-6">{tab === 'players' ? <PlayersTab toast={toast} /> : <Moderation toast={toast} />}</div>
             </>
           )}
       </div>

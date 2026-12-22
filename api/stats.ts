@@ -63,13 +63,16 @@ export async function POST(request: Request) {
 
   const v = validateSubmission(body, new Date(now));
   if (!v.ok) return json({ error: v.error }, 400);
-  // Players may only add their own stats; admins can add for anyone.
-  if (user.role !== 'admin' && v.value.slug !== user.playerSlug) {
-    return json({ error: user.playerSlug ? 'You can only add stats for your own player.' : 'Your account is not linked to a squad player yet. Ask an admin to link it.' }, 403);
+  // A player adds stats only for their own player. First upload on an unlinked account claims that player.
+  let linkNow = false;
+  if (user.role !== 'admin') {
+    if (!user.playerSlug) linkNow = true;
+    else if (v.value.slug !== user.playerSlug) return json({ error: 'You can only add stats for your own player.' }, 403);
   }
   const oppClub = String(body.opponentClub ?? '').replace(/\s+/g, ' ').trim().slice(0, 60) || null;
 
   await ensureSchema();
+  if (linkNow) await sql`update users set player_slug = ${v.value.slug} where id = ${user.id}`;
   const today = await sql`select count(*)::int as n from matches where user_id = ${user.id} and (created_at at time zone 'Asia/Dhaka')::date = (now() at time zone 'Asia/Dhaka')::date`;
   if ((today[0].n as number) >= PER_PLAYER_PER_DAY) return json({ error: `You already added ${PER_PLAYER_PER_DAY} matches today. Come back tomorrow.` }, 429);
   const same = await sql`select slug, opponent, own, opp, date from matches where slug = ${v.value.slug} and date = ${v.value.date}`;

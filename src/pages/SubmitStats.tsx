@@ -46,8 +46,8 @@ export default function SubmitStats() {
   const [saved, setSaved] = useState<SubmittedMatch | null>(null);
 
   const isAdmin = authUser?.role === 'admin';
-  const locked = !!authUser && !isAdmin;
-  const myPlayer = locked ? authUser?.playerSlug ?? '' : '';
+  const myPlayer = authUser?.playerSlug ?? '';
+  const locked = !!authUser && !isAdmin && !!myPlayer;
   useEffect(() => { if (locked) setSlug(myPlayer); }, [locked, myPlayer]);
 
   // Step 1: find the opponent's club (all COBEG clubs).
@@ -105,7 +105,7 @@ export default function SubmitStats() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const player = players.find((p) => p.slug === slug);
-    if (!player) return setError(locked ? 'Your account is not linked to a squad player yet. Ask an admin to link it.' : 'Pick the player first.');
+    if (!player) return setError('Pick the player first.');
     setBusy(true); setError('');
     try {
       const m = await postMatch({
@@ -113,7 +113,7 @@ export default function SubmitStats() {
         goals: goals === '' ? undefined : Number(goals), assists: assists === '' ? undefined : Number(assists),
         kind, date, image: image || undefined, opponentClub: club?.name ?? (clubQ.trim() || undefined), website: String(f.get('website') ?? ''),
       });
-      add(m); setSaved(m);
+      add(m); setSaved(m); if (!isAdmin && !myPlayer) void useAuthStore.getState().refresh();
       setOpponent(''); setOwn(''); setOpp(''); setGoals(''); setAssists(''); setImage(''); setNote('');
       if (fileRef.current) fileRef.current.value = '';
     } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
@@ -129,10 +129,10 @@ export default function SubmitStats() {
           <PostingAs />
           <label className="block"><span className={label}>{isAdmin ? 'Player (admin: any player)' : 'Your name'}</span>
             <select required value={slug} disabled={locked} onChange={(e) => setSlug(e.target.value)} className={`${input} disabled:opacity-70`}>
-              <option value="">{locked ? 'No player linked to your account' : 'Choose the player…'}</option>
+              <option value="">Choose your player…</option>
               {players.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
             </select>
-            {locked ? <span className="mt-1 block text-xs text-text-mid">{myPlayer ? 'You can only add your own stats.' : 'Your account is not linked to a squad player, so you cannot add stats yet. Ask an admin to link it.'}</span> : null}</label>
+            {!isAdmin ? <span className="mt-1 block text-xs text-text-mid">{locked ? 'You can only add your own stats.' : 'Pick yourself once. After that your account is tied to this player.'}</span> : null}</label>
           <fieldset className="grid gap-3 md:col-span-2 md:grid-cols-2">
             <legend className={label}>Opponent: 1) club, 2) player</legend>
             <label className="block"><span className="mb-1 block text-xs text-text-mid">Step 1 · Opponent club</span>

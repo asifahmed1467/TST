@@ -46,3 +46,68 @@ export function parseOcrText(text: string, opponents: string[] = [], players: { 
   if (best) out.player = best.slug;
   return out;
 }
+
+export interface Header { left: string; right: string; leftScore: number; rightScore: number }
+
+/**
+ * Scoreboard strip like "LORD HUNTER 1 (logo) 1 TST-TERMINUS". The club logo between the digits
+ * is read as junk (or nothing), so we take: name, digits, up to a few junk chars, digits, name.
+ */
+export function parseHeader(line: string): Header | undefined {
+  const t = line.replace(/[|_]/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = /([A-Za-z][A-Za-z0-9 .'-]*?)\s+(\d{1,2})\s*(?:\S{1,3}\s*)?(\d{1,2})\s+([A-Za-z][A-Za-z0-9 .'-]*)$/.exec(t);
+  if (!m) return undefined;
+  const a = Number(m[2]), b = Number(m[3]);
+  if (a > 30 || b > 30) return undefined;
+  return { left: m[1].trim(), right: m[4].trim(), leftScore: a, rightScore: b };
+}
+
+// The tag is often misread (TST -> 757, T), so accept a few look-alikes before the dash.
+export const clubTag = /^\s*(?:[T7][S5$][T7]|TSOT|[T7])\s*[-–_]\s*/i;
+
+/** Names-only line such as "LORD HUNTER [I< [El 757-TERMINUS" (score digits are read separately). */
+export function parseNamesLine(line: string): { left: string; right: string } | undefined {
+  const toks = line.replace(/[|_]/g, ' ').trim().split(/\s+/);
+  const last = toks[toks.length - 1];
+  if (!last || toks.length < 2 || !/[A-Za-z]{3}/.test(last)) return undefined;
+  const left: string[] = [];
+  for (const t of toks.slice(0, -1)) { if (/^[A-Za-z0-9'.]{3,}$/.test(t)) left.push(t); else break; }
+  return left.length ? { left: left.join(' '), right: last } : undefined;
+}
+
+export interface ScreenRead extends Parsed { phase?: 'half' | 'full'; ownSide?: 'left' | 'right' | 'unknown' }
+
+/** Combines the header-strip text and the whole-image text into suggested values. */
+export function parseScreen(
+  headerText: string, fullText: string, opponents: string[] = [],
+  players: { slug: string; name: string; gamertag?: string }[] = [],
+  boxes?: { left?: number; right?: number },
+): ScreenRead {
+  const out: ScreenRead = parseOcrText(fullText, opponents, players);
+  const both = `${fullText}\n${headerText}`;
+  if (/h[a4]lf\s*-?\s*t[il1]me|1st\s*half/i.test(both)) out.phase = 'half';
+  else if (/full\s*-?\s*t[il1]me/i.test(both)) out.phase = 'full';
+
+  const lines = headerText.split('\n');
+  let h = lines.map(parseHeader).find(Boolean);
+  if (!h && boxes?.left !== undefined && boxes.right !== undefined) {
+    const n = lines.map(parseNamesLine).find((x) => x && x.left.length > 2);
+    if (n) h = { ...n, leftScore: boxes.left, rightScore: boxes.right };
+  }
+  if (!h) {
+    if (boxes?.left !== undefined && boxes.right !== undefined) { out.own = boxes.left; out.opp = boxes.right; out.ownSide = 'unknown'; }
+    return out;
+  }
+  if (boxes?.left !== undefined && boxes.right !== undefined) { h.leftScore = boxes.left; h.rightScore = boxes.right; }
+  const leftTag = clubTag.test(h.left), rightTag = clubTag.test(h.right);
+  const side = rightTag && !leftTag ? 'right' : leftTag && !rightTag ? 'left' : 'unknown';
+  out.ownSide = side;
+  const mine = side === 'right' ? { n: h.right, s: h.rightScore } : { n: h.left, s: h.leftScore };
+  const other = side === 'right' ? { n: h.left, s: h.leftScore } : { n: h.right, s: h.rightScore };
+  out.own = mine.s; out.opp = other.s;
+  out.opponent = other.n.replace(clubTag, '').trim();
+  const handle = mine.n.replace(clubTag, '').trim().toLowerCase();
+  const p = handle.length > 2 && players.find((x) => (x.gamertag ?? '').toLowerCase() === handle || x.name.toLowerCase().split(' ').includes(handle));
+  if (p) out.player = p.slug;
+  return out;
+}

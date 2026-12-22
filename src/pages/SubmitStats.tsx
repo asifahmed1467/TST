@@ -7,7 +7,7 @@ import { getAllPlayers } from '@/data/selectors';
 import { topOpponents } from '@/data/clubStats';
 import { prepareImage } from '@/lib/news';
 import { readScreenshot } from '@/lib/ocr';
-import { parseOcrText } from '@/lib/ocrParse';
+import { parseScreen } from '@/lib/ocrParse';
 import { KIND_LABEL, postMatch, type MatchKind, type SubmittedMatch } from '@/lib/stats';
 import { useSubmittedStore } from '@/store/useSubmittedStore';
 
@@ -38,8 +38,8 @@ export default function SubmitStats() {
     try {
       setImage(await prepareImage(f));
       setReading({ pct: 0, label: 'starting' });
-      const text = await readScreenshot(f, (pct, l) => setReading({ pct, label: l }));
-      const p = parseOcrText(text, topOpponents.map((o) => o.team), players.map((x) => ({ slug: x.slug, name: x.name })));
+      const { text, header, boxes } = await readScreenshot(f, (pct, l) => setReading({ pct, label: l }));
+      const p = parseScreen(header, text, topOpponents.map((o) => o.team), players.map((x) => ({ slug: x.slug, name: x.name, gamertag: x.gamertag })), boxes);
       if (p.own !== undefined) setOwn(String(p.own));
       if (p.opp !== undefined) setOpp(String(p.opp));
       if (p.goals !== undefined) setGoals(String(p.goals));
@@ -47,7 +47,8 @@ export default function SubmitStats() {
       if (p.opponent) setOpponent(p.opponent);
       if (p.player && !slug) setSlug(p.player);
       const found = [p.own !== undefined && 'score', p.goals !== undefined && 'goals', p.assists !== undefined && 'assists', p.opponent && 'opponent', p.player && 'player'].filter(Boolean);
-      setNote(found.length ? `Read from your screenshot: ${found.join(', ')}. Please check everything below.` : 'Could not read numbers from this screenshot. Type them in below, it only takes a moment.');
+      const warn = p.phase === 'half' ? ' This looks like the HALF-TIME screen. Upload the full-time screen, or fix the score.' : p.ownSide === 'unknown' ? ' Could not tell which side is you, so check the two scores are the right way round.' : '';
+      setNote(found.length ? `Read from your screenshot: ${found.join(', ')}. Please check everything below.${warn}` : warn ? warn.trim() : 'Could not read numbers from this screenshot. Type them in below, it only takes a moment.');
     } catch (e) {
       setError((e as Error).message || 'Could not read the screenshot. You can type the numbers in.');
       setNote('');

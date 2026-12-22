@@ -51,3 +51,16 @@ describe('totalsFrom', () => {
     expect(t.bySlug.asif.played).toBe(2);
   });
 });
+
+import { parseHeader, parseScreen } from '@/lib/ocrParse';
+describe('scoreboard header', () => {
+  it('reads names and scores with a logo between the digits', () => {
+    expect(parseHeader('LORD HUNTER 1 @ 1 TST-TERMINUS')).toEqual({ left: 'LORD HUNTER', right: 'TST-TERMINUS', leftScore: 1, rightScore: 1 });
+  });
+  it('puts the TST side as own, other as opponent, flags half time', () => {
+    const r = parseScreen('TST-TERMINUS 3 e 0 LORD HUNTER', 'Half Time', [], [{ slug: 'x', name: 'Some One', gamertag: 'Terminus' }]);
+    expect(r).toMatchObject({ own: 3, opp: 0, opponent: 'LORD HUNTER', phase: 'half', player: 'x', ownSide: 'left' });
+    const r2 = parseScreen('LORD HUNTER 2 1 TST-TERMINUS', 'Full Time');
+    expect(r2).toMatchObject({ own: 1, opp: 2, ownSide: 'right', phase: 'full' });
+  });
+});

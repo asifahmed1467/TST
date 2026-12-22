@@ -7,7 +7,7 @@ import { getAllPlayers } from '@/data/selectors';
 import { topOpponents } from '@/data/clubStats';
 import { prepareImage } from '@/lib/news';
 import { readScreenshot } from '@/lib/ocr';
-import { parseScreen } from '@/lib/ocrParse';
+import { parseScreen, type Sides } from '@/lib/ocrParse';
 import { KIND_LABEL, postMatch, type MatchKind, type SubmittedMatch } from '@/lib/stats';
 import { useSubmittedStore } from '@/store/useSubmittedStore';
 
@@ -30,6 +30,8 @@ export default function SubmitStats() {
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sides, setSides] = useState<Sides | null>(null);
+  const [mySide, setMySide] = useState<'left' | 'right'>('left');
   const [saved, setSaved] = useState<SubmittedMatch | null>(null);
 
   async function pick(f?: File) {
@@ -44,15 +46,25 @@ export default function SubmitStats() {
       if (p.opp !== undefined) setOpp(String(p.opp));
       if (p.goals !== undefined) setGoals(String(p.goals));
       if (p.assists !== undefined) setAssists(String(p.assists));
-      if (p.opponent) setOpponent(p.opponent);
+      setSides(p.sides ?? null); setMySide('left');
+      if (p.opponent && p.sides?.rightName) setOpponent(p.opponent);
       if (p.player && !slug) setSlug(p.player);
       const found = [p.own !== undefined && 'score', p.goals !== undefined && 'goals', p.assists !== undefined && 'assists', p.opponent && 'opponent', p.player && 'player'].filter(Boolean);
-      const warn = p.phase === 'half' ? ' This looks like the HALF-TIME screen. Upload the full-time screen, or fix the score.' : p.ownSide === 'unknown' ? ' Could not tell which side is you, so check the two scores are the right way round.' : '';
+      const warn = p.phase === 'half' ? ' This looks like the HALF-TIME screen. Upload the full-time screen, or fix the score.' : p.sides ? ' Choose which side you were on below.' : '';
       setNote(found.length ? `Read from your screenshot: ${found.join(', ')}. Please check everything below.${warn}` : warn ? warn.trim() : 'Could not read numbers from this screenshot. Type them in below, it only takes a moment.');
     } catch (e) {
       setError((e as Error).message || 'Could not read the screenshot. You can type the numbers in.');
       setNote('');
     } finally { setReading(null); }
+  }
+
+  function chooseSide(side: 'left' | 'right') {
+    if (!sides) return;
+    setMySide(side);
+    const mine = side === 'left' ? sides.leftScore : sides.rightScore, other = side === 'left' ? sides.rightScore : sides.leftScore;
+    setOwn(String(mine)); setOpp(String(other));
+    const name = side === 'left' ? sides.rightName : sides.leftName;
+    if (name) setOpponent(name);
   }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -102,6 +114,19 @@ export default function SubmitStats() {
             {note ? <p className="mt-2 text-sm text-aura-2">{note}</p> : null}
           </div>
 
+          {sides ? (
+            <fieldset className="md:col-span-2">
+              <legend className={label}>Which side were you on? (names in the game are just nicknames)</legend>
+              <div className="flex flex-wrap gap-3">
+                {(['left', 'right'] as const).map((side) => (
+                  <label key={side} className="glass flex min-h-11 cursor-pointer items-center gap-2 px-4 text-sm text-text-hi" style={mySide === side ? { boxShadow: 'inset 0 0 0 1px var(--aura-1)' } : undefined}>
+                    <input type="radio" name="side" className="accent-current" checked={mySide === side} onChange={() => chooseSide(side)} />
+                    {side === 'left' ? `Left: ${sides.leftName || 'first'} (${sides.leftScore})` : `Right: ${sides.rightName || 'second'} (${sides.rightScore})`}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
           <div className="grid grid-cols-2 gap-4">
             <label className="block"><span className={label}>Your goals (score)</span>
               <input required type="number" inputMode="numeric" min={0} max={30} value={own} onChange={(e) => setOwn(e.target.value)} className={input} /></label>

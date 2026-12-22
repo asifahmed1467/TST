@@ -75,7 +75,9 @@ export function parseNamesLine(line: string): { left: string; right: string } | 
   return left.length ? { left: left.join(' '), right: last } : undefined;
 }
 
-export interface ScreenRead extends Parsed { phase?: 'half' | 'full'; ownSide?: 'left' | 'right' | 'unknown' }
+export interface Sides { leftName: string; rightName: string; leftScore: number; rightScore: number }
+// Names on the screen are nicknames the players typed, so we never guess which side is "us": the player chooses.
+export interface ScreenRead extends Parsed { phase?: 'half' | 'full'; sides?: Sides }
 
 /** Combines the header-strip text and the whole-image text into suggested values. */
 export function parseScreen(
@@ -95,19 +97,13 @@ export function parseScreen(
     if (n) h = { ...n, leftScore: boxes.left, rightScore: boxes.right };
   }
   if (!h) {
-    if (boxes?.left !== undefined && boxes.right !== undefined) { out.own = boxes.left; out.opp = boxes.right; out.ownSide = 'unknown'; }
+    if (boxes?.left !== undefined && boxes.right !== undefined) { out.own = boxes.left; out.opp = boxes.right; out.sides = { leftName: '', rightName: '', leftScore: boxes.left, rightScore: boxes.right }; }
     return out;
   }
   if (boxes?.left !== undefined && boxes.right !== undefined) { h.leftScore = boxes.left; h.rightScore = boxes.right; }
-  const leftTag = clubTag.test(h.left), rightTag = clubTag.test(h.right);
-  const side = rightTag && !leftTag ? 'right' : leftTag && !rightTag ? 'left' : 'unknown';
-  out.ownSide = side;
-  const mine = side === 'right' ? { n: h.right, s: h.rightScore } : { n: h.left, s: h.leftScore };
-  const other = side === 'right' ? { n: h.left, s: h.leftScore } : { n: h.right, s: h.rightScore };
-  out.own = mine.s; out.opp = other.s;
-  out.opponent = other.n.replace(clubTag, '').trim();
-  const handle = mine.n.replace(clubTag, '').trim().toLowerCase();
-  const p = handle.length > 2 && players.find((x) => (x.gamertag ?? '').toLowerCase() === handle || x.name.toLowerCase().split(' ').includes(handle));
-  if (p) out.player = p.slug;
+  out.sides = { leftName: h.left, rightName: h.right, leftScore: h.leftScore, rightScore: h.rightScore };
+  out.own = h.leftScore; out.opp = h.rightScore;
+  out.opponent = h.right;
+  void players;
   return out;
 }

@@ -2,7 +2,6 @@
 import { useMemo, useState } from 'react';
 import { CountTiles, WdlBar } from '@/components/club/ClubBits';
 import { PlayerAuraCard } from '@/components/club/PlayerAuraCard';
-import { ScrollAuraBackdrop } from '@/components/club/ScrollAuraBackdrop';
 import { GlassPanel } from '@/components/ui/GlassPanel';
 import { cobegClub, efobClub, getPlayerCommunity, overallClub, winRate, type Line } from '@/data/community';
 
@@ -27,7 +26,6 @@ export function SquadCommunityStats() {
   const tone = TABS.find((t) => t.id === tab)!.tone;
 
   return (
-    <ScrollAuraBackdrop tone={tone}>
     <section aria-label="Squad stats by community" className="mt-10">
       <div role="tablist" aria-label="Community" className="glass inline-flex p-1">
         {TABS.map((t) => (
@@ -54,7 +52,6 @@ export function SquadCommunityStats() {
         {!list.length ? <p className="p-3 text-sm text-text-mid">No player data for this community yet.</p> : null}
       </GlassPanel>
     </section>
-    </ScrollAuraBackdrop>
   );
 }
 

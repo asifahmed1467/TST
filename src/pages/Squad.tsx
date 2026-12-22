@@ -1,4 +1,5 @@
 // /squad — full roster (§5.1). All data via selectors; filters/sort are pure client state.
+import { AuraStage } from '@/components/club/AuraStage';
 import { SquadCommunityStats } from '@/components/club/SquadCommunityStats';
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -102,6 +103,7 @@ export default function Squad() {
         description={`Meet all ${all.length} players of ${club.name}. Filter by position and tier, sort by overall, name, jersey or join date.`}
         path="/squad"
       />
+      <AuraStage />
       <div aria-hidden className="page-glow" />
       <div className="relative mx-auto max-w-[96rem]">
         <div ref={headRef}>

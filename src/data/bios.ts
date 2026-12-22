@@ -29,7 +29,7 @@ export function playerBio(p: Player): BioInfo {
   const best = cobeg && efob ? (winRate(cobeg) >= winRate(efob) ? 'COBEG' : 'eFOB') : cobeg ? 'COBEG' : 'eFOB';
   const both = cobeg && efob;
 
-  const volume = pick([`${t.played} matches`, `${t.played} games played`], s >> 2);
+  const volume = pick([`${t.played} matches`, `${t.played} games played`], s >>> 2);
   const rate = wr >= 65 ? `${Math.round(wr)}% wins` : wr >= 55 ? `${Math.round(wr)}% wins` : wr >= 48 ? `${Math.round(wr)}% wins` : `${Math.round(wr)}% wins so far`;
 
   let label: string;
@@ -41,6 +41,6 @@ export function playerBio(p: Player): BioInfo {
   else { label = 'Rising'; opener = pick([`${first} is a rising ${role}`, `${first} is making a name at ${role}`], s); }
 
   const split = both ? ` Best in ${best}.` : ` ${best} player.`;
-  const tail = wr >= 60 ? pick([' The record backs it up.', ' Wins that count.'], s >> 3) : wr < 48 ? pick([' Room to grow.', ' Form is coming.'], s >> 3) : pick([' Always in the fight.', ' Never out of a game.'], s >> 3);
+  const tail = wr >= 60 ? pick([' The record backs it up.', ' Wins that count.'], s >>> 3) : wr < 48 ? pick([' Room to grow.', ' Form is coming.'], s >>> 3) : pick([' Always in the fight.', ' Never out of a game.'], s >>> 3);
   return { label, text: `${opener}: ${volume}, ${rate}.${split}${tail}` };
 }

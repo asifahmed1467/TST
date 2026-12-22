@@ -36,7 +36,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Suspense fallback={null}><ScrollWorld /></Suspense>
+      {!/^\/(squad|player)(\/|$)/.test(location.pathname) ? <Suspense fallback={null}><ScrollWorld /></Suspense> : null}
       <AuraField />
       <GrainOverlay />
       <CustomCursor />

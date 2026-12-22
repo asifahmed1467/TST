@@ -4,6 +4,7 @@ import { CountTiles, WdlBar } from '@/components/club/ClubBits';
 import { PlayerAuraCard } from '@/components/club/PlayerAuraCard';
 import { PlayerAuraCardLite } from '@/components/club/PlayerAuraCardLite';
 import { GlassPanel } from '@/components/ui/GlassPanel';
+import { usePlayerEditsStore } from '@/store/usePlayerEditsStore';
 import { useSubmitted } from '@/store/useSubmittedStore';
 import { addLines } from '@/lib/stats';
 import { cobegClub, efobClub, getPlayerCommunity, overallClub, winRate, type Line } from '@/data/community';
@@ -21,7 +22,8 @@ const isTouch = () => typeof window !== 'undefined' && (window.matchMedia('(poin
 export function SquadCommunityStats() {
   const touch = useMemo(isTouch, []);
   const [tab, setTab] = useState<Tab>('overall');
-  const base = useMemo(() => getPlayerCommunity(), []);
+  const editsVersion = usePlayerEditsStore((s) => s.version);
+  const base = useMemo(() => getPlayerCommunity(), [editsVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   const sub = useSubmitted(overallClub);
   const rows = useMemo(() => base.map((r) => ({ ...r, total: sub.bySlug[r.player.slug] ? addLines(r.total, sub.bySlug[r.player.slug]) : r.total })), [base, sub.bySlug]);
   const list = useMemo(

@@ -1,4 +1,5 @@
 // /submit-stats — upload a match screenshot, read it in the browser (OCR), check/fix the numbers, save to Overall.
+import { usePlayersVersion } from '@/store/usePlayerEditsStore';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -9,6 +10,8 @@ import { prepareImage } from '@/lib/news';
 import { readScreenshot } from '@/lib/ocr';
 import { parseScreen, type Sides } from '@/lib/ocrParse';
 import { KIND_LABEL, postMatch, searchOpponents, type MatchKind, type OppHit, type SubmittedMatch } from '@/lib/stats';
+import { LoginGate, PostingAs } from '@/components/ui/LoginGate';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useSubmittedStore } from '@/store/useSubmittedStore';
 
 const today = () => new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10);
@@ -16,10 +19,12 @@ const input = 'glass min-h-11 w-full px-4 text-text-hi placeholder:text-text-mid
 const label = 'mb-1 block text-xs uppercase tracking-wider text-text-mid';
 
 export default function SubmitStats() {
-  const players = useMemo(() => getAllPlayers().slice().sort((a, b) => a.name.localeCompare(b.name)), []);
+  const pv = usePlayersVersion();
+  const players = useMemo(() => getAllPlayers().slice().sort((a, b) => a.name.localeCompare(b.name)), [pv]); // eslint-disable-line react-hooks/exhaustive-deps
   const add = useSubmittedStore((s) => s.add);
+  const authUser = useAuthStore((s) => s.user), authReady = useAuthStore((s) => s.ready);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [slug, setSlug] = useState('');
+  const [slug, setSlug] = useState(() => useAuthStore.getState().user?.playerSlug ?? '');
   const [opponent, setOpponent] = useState('');
   const [own, setOwn] = useState(''); const [opp, setOpp] = useState('');
   const [goals, setGoals] = useState(''); const [assists, setAssists] = useState('');
@@ -100,7 +105,9 @@ export default function SubmitStats() {
       <PageMeta title="Add match stats" description="Upload a match screenshot, check the numbers and add them to your Overall stats." path="/submit-stats" />
       <div className="mx-auto max-w-3xl">
         <PageHeader eyebrow="Overall stats" title="Add your match" lead="Upload a screenshot. It is read on your own phone, then you check the numbers and save. It only changes Overall stats." />
+        {!authReady ? null : !authUser ? <LoginGate what="add match stats" /> : (
         <form onSubmit={submit} className="glass mt-10 grid gap-4 p-5 md:grid-cols-2 md:p-7">
+          <PostingAs />
           <label className="block"><span className={label}>Your name</span>
             <select required value={slug} onChange={(e) => setSlug(e.target.value)} className={input}>
               <option value="">Choose your name…</option>
@@ -168,6 +175,7 @@ export default function SubmitStats() {
             <p role="alert" className="text-sm text-aura-3">{error}</p>
           </div>
         </form>
+        )}
 
         {saved ? (
           <div className="glass mt-6 p-5" role="status">

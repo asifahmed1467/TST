@@ -1,6 +1,8 @@
 // Fun "pack news" feed. GET lists latest posts; POST adds one (name, coins, player, optional picture).
-// Storage: public Vercel Blob store — one small JSON per post under news/, pictures under news-img/.
-import { list, put } from '@vercel/blob';
+// Storage: Neon Postgres (posts) + Vercel Blob (pictures). Posting needs an account; each account can post 2 times per (Dhaka) day.
+import { put } from '@vercel/blob';
+import { getUser } from './_auth';
+import { ensureSchema, sql } from './_db';
 
 const MAX_IMG = 1_500_000; // bytes after decode
 const hits = new Map<string, number[]>(); // best-effort per-instance rate limit
@@ -27,9 +29,9 @@ function sniff(b: Uint8Array): { ext: string; type: string } | null {
 
 export async function GET() {
   try {
-    const { blobs } = await list({ prefix: 'news/', limit: 100 });
-    const latest = blobs.sort((a, b) => (a.pathname < b.pathname ? -1 : 1)).slice(0, 30); // newest first (inverted timestamp)
-    const posts = (await Promise.all(latest.map((b) => fetch(b.url).then((r) => r.json()).catch(() => null)))).filter(Boolean);
+    await ensureSchema();
+    const rows = await sql`select id, name, player, coins, message, headline, image, created_at from news order by created_at desc limit 30`;
+    const posts = rows.map((r) => ({ id: r.id, name: r.name, player: r.player, coins: Number(r.coins), message: r.message ?? undefined, headline: r.headline, image: r.image ?? undefined, createdAt: new Date(r.created_at as string).toISOString() }));
     return json({ posts }, 200, 'public, s-maxage=5, stale-while-revalidate=30');
   } catch (e) {
     console.error('news GET failed', e);
@@ -37,31 +39,38 @@ export async function GET() {
   }
 }
 
+export async function DELETE(request: Request) {
+  const user = await getUser(request).catch(() => null);
+  if (!user) return json({ error: 'Log in first.' }, 401);
+  const id = new URL(request.url).searchParams.get('id') ?? '';
+  const rows = user.role === 'admin'
+    ? await sql`delete from news where id = ${id} returning id`
+    : await sql`delete from news where id = ${id} and user_id = ${user.id} returning id`;
+  return rows.length ? json({ ok: true }) : json({ error: 'Not found or not yours.' }, 404);
+}
+
 export async function POST(request: Request) {
+  const user = await getUser(request).catch(() => null);
+  if (!user) return json({ error: 'Log in to post news.' }, 401);
+
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'x';
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
-  if (recent.length >= 4) return json({ error: 'Slow down — try again in a minute.' }, 429);
+  if (recent.length >= 4) return json({ error: 'Slow down. Try again in a minute.' }, 429);
   hits.set(ip, [...recent, now]);
 
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return json({ error: 'Invalid request' }, 400); }
   if (body.website) return json({ ok: true }); // honeypot
 
-  const name = clean(body.name, 40), player = clean(body.player, 40), message = clean(body.message, 140);
+  const name = user.name, player = clean(body.player, 40), message = clean(body.message, 140);
   const coins = Math.floor(Number(body.coins));
-  if (!name || !player) return json({ error: 'Name and player name are required.' }, 400);
+  if (!player) return json({ error: 'Player name is required.' }, 400);
   if (!Number.isFinite(coins) || coins < 0 || coins > 100_000_000) return json({ error: 'Coins must be a number.' }, 400);
 
-  // Fair play: each name can post at most 2 times per (Dhaka) day.
-  const day = (d: Date) => new Date(d.getTime() + 6 * 3600_000).toISOString().slice(0, 10);
-  const who = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  try {
-    const { blobs } = await list({ prefix: 'news/', limit: 200 });
-    const todays = (await Promise.all(blobs.slice(0, 60).map((b) => fetch(b.url).then((r) => r.json()).catch(() => null)))) as ({ name?: string; createdAt?: string } | null)[];
-    const count = todays.filter((p) => p?.name && p.createdAt && day(new Date(p.createdAt)) === day(new Date(now)) && p.name.toLowerCase().replace(/[^a-z0-9]/g, '') === who).length;
-    if (count >= 2) return json({ error: `${name} has already posted 2 times today. Come back tomorrow!` }, 429);
-  } catch (e) { console.error('daily limit check failed', e); }
+  await ensureSchema();
+  const today = await sql`select count(*)::int as n from news where user_id = ${user.id} and (created_at at time zone 'Asia/Dhaka')::date = (now() at time zone 'Asia/Dhaka')::date`;
+  if ((today[0].n as number) >= 2) return json({ error: `You have already posted 2 times today. Come back tomorrow!` }, 429);
 
   let image: string | undefined;
   const dataUrl = typeof body.image === 'string' ? body.image : '';
@@ -78,8 +87,6 @@ export async function POST(request: Request) {
   }
 
   const headline = HEADLINES[Math.floor(Math.random() * HEADLINES.length)](name, player, coins.toLocaleString('en-US'));
-  const post = { id, name, player, coins, message: message || undefined, headline, image, createdAt: new Date(now).toISOString() };
-  const key = String(9_999_999_999_999 - now).padStart(13, '0'); // newest sorts first
-  await put(`news/${key}-${id}.json`, JSON.stringify(post), { access: 'public', contentType: 'application/json', addRandomSuffix: false });
-  return json({ post }, 201);
+  await sql`insert into news (id, user_id, name, player, coins, message, headline, image) values (${id}, ${user.id}, ${name}, ${player}, ${coins}, ${message || null}, ${headline}, ${image ?? null})`;
+  return json({ post: { id, name, player, coins, message: message || undefined, headline, image, createdAt: new Date(now).toISOString() } }, 201);
 }

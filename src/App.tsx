@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { AuraSky } from './motion/cinema/AuraSky';
@@ -11,6 +11,8 @@ import { CustomCursor } from './components/ui/CustomCursor';
 import { Loader } from './components/sections/Loader';
 import { MusicPrompt } from './components/ui/MusicPrompt';
 import { useLenis } from './hooks/useLenis';
+import { useAuthStore } from './store/useAuthStore';
+import { usePlayerEditsStore } from './store/usePlayerEditsStore';
 import { useQualityTier, useWebGLCheck } from './hooks/useQualityTier';
 
 const ScrollWorld = lazy(() => import('./three/scenes/ScrollWorld'));
@@ -23,6 +25,8 @@ const ClubStats = lazy(() => import('./pages/ClubStats'));
 const Community = lazy(() => import('./pages/Community'));
 const News = lazy(() => import('./pages/News'));
 const SubmitStats = lazy(() => import('./pages/SubmitStats'));
+const Login = lazy(() => import('./pages/Login'));
+const Admin = lazy(() => import('./pages/Admin'));
 const Join = lazy(() => import('./pages/Join'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -37,6 +41,8 @@ export default function App() {
   useLenis();
   useQualityTier();
   useWebGLCheck();
+  usePlayerEditsStore((s) => s.version); // re-render (not remount) when admin edits arrive
+  useEffect(() => { void useAuthStore.getState().refresh(); void usePlayerEditsStore.getState().load(); }, []);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -61,6 +67,8 @@ export default function App() {
             <Route path="/community" element={<Community />} />
             <Route path="/news" element={<News />} />
             <Route path="/submit-stats" element={<SubmitStats />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="/join" element={<Join />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

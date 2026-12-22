@@ -10,6 +10,7 @@ import { initAudioSync } from '@/lib/audio';
 import { installCardTilt } from '@/motion/cinema/tilt';
 import { sectionChoreography } from '@/motion/cinema/sections';
 import { depthSections } from '@/motion/cinema/depthSections';
+import { mobileReveal } from '@/motion/cinema/mobileReveal';
 import { isMobileTier, isTouch } from '@/motion/device';
 import { fx } from '@/motion/tokens';
 import { gsap, ScrollTrigger, refreshSoon } from '@/motion/gsapSetup';
@@ -94,6 +95,12 @@ export function useLenis(): void {
       kill = null;
       const main = document.querySelector('main');
       if (!main) return;
+      if (isMobileTier() && !mq.matches) {
+        // Phones: no pins, no scrubbed 3D, no section flashes. One quiet reveal per section.
+        const m = mobileReveal(main);
+        kill = () => m.kill();
+        return;
+      }
       const a = sectionChoreography(main, { reduced: mq.matches, mobile: isMobileTier(), full: pathname === '/' });
       // 3D depth entrance + drift for every Home section (static when reduced motion).
       const b = pathname === '/' && !mq.matches ? depthSections(main) : null;

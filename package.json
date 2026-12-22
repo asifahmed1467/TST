@@ -19,6 +19,7 @@
     "@fontsource/inter-tight": "^5.1.0",
     "@fontsource/jetbrains-mono": "^5.1.0",
     "@fontsource/unbounded": "^5.1.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.17.10",
     "@react-three/postprocessing": "^2.16.6",

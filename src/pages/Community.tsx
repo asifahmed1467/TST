@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { PageMeta } from '@/components/ui/PageMeta';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { usePlayerEditsStore } from '@/store/usePlayerEditsStore';
 import { useSubmitted } from '@/store/useSubmittedStore';
 import { addLines } from '@/lib/stats';
 import { cobegClub, cobegSource, efobClub, efobSource, getPlayerCommunity, overallClub, updatedAt, winRate, type Line } from '@/data/community';
@@ -34,7 +35,8 @@ function Block({ id, eyebrow, title, line, note, tone }: { id: string; eyebrow: 
 const cell = (l: Line | null) => (l ? <>{l.played} <span className="text-text-mid">· {l.wins}W {l.draws}D {l.losses}L</span></> : <span className="text-text-mid">—</span>);
 
 export default function Community() {
-  const base = useMemo(getPlayerCommunity, []);
+  const editsVersion = usePlayerEditsStore((s) => s.version);
+  const base = useMemo(getPlayerCommunity, [editsVersion]);
   const sub = useSubmitted(overallClub);
   const rows = useMemo(() => base.map((r) => ({ ...r, total: sub.bySlug[r.player.slug] ? addLines(r.total, sub.bySlug[r.player.slug]) : r.total })), [base, sub.bySlug]);
   const [q, setQ] = useState('');

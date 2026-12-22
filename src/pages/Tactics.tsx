@@ -1,6 +1,7 @@
 // /tactics — formation board UI (§5.3). The CSS/SVG 2D pitch is the fully working board.
 // The lazy 3D PitchScene is the default view on webglOk && quality !== 'low'; a toggle switches back to the
 // 2D board (loading placeholder, error fallback and the keyboard-friendly view).
+import { usePlayersVersion } from '@/store/usePlayerEditsStore';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AuraButton } from '@/components/ui/AuraButton';
@@ -24,7 +25,8 @@ const chip =
 const on = { borderColor: 'color-mix(in srgb, var(--c) 70%, transparent)', background: 'color-mix(in srgb, var(--c) 16%, transparent)', boxShadow: 'var(--glow-soft)' };
 
 export default function Tactics() {
-  const players = useMemo(() => sortPlayers('overall', getAllPlayers()), []);
+  const pv = usePlayersVersion();
+  const players = useMemo(() => sortPlayers('overall', getAllPlayers()), [pv]); // eslint-disable-line react-hooks/exhaustive-deps
   const bySlug = useMemo(() => new Map(players.map((p) => [p.slug, p])), [players]);
   const [params, setParams] = useSearchParams();
   const headRef = useRef<HTMLDivElement>(null);

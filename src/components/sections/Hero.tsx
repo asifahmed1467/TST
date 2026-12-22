@@ -80,7 +80,7 @@ export function Hero() {
   }, [setWebglOk]);
 
   useHeroCinematic(runwayRef, sectionRef, sceneRef, overlayRef);
-  const runway = (isMobileTier() ? fxHero.pinVh.mobile : fxHero.pinVh.desktop) + 1;
+  const runway = TOUCH || isMobileTier() ? 1 : fxHero.pinVh.desktop + 1;
 
   const fallback = TOUCH ? <HeroPhoneBg /> : <HeroFallbackCSS />;
 

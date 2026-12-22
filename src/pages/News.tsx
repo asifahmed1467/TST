@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { PageMeta } from '@/components/ui/PageMeta';
 import { postNews, prepareImage, timeAgo, type NewsPost } from '@/lib/news';
+import { LoginGate, PostingAs } from '@/components/ui/LoginGate';
+import { useAuthStore } from '@/store/useAuthStore';
 import { startNewsPolling, useNewsStore } from '@/store/useNewsStore';
 
 const SPARKS = Array.from({ length: 18 }, (_, i) => i);
@@ -70,7 +72,7 @@ export default function News() {
     setBusy(true); setError('');
     try {
       const post = await postNews({
-        name: String(f.get('name')), coins: Number(f.get('coins')), player: String(f.get('player')),
+        name: authUser?.name ?? '', coins: Number(f.get('coins')), player: String(f.get('player')),
         message: String(f.get('message') ?? ''), website: String(f.get('website') ?? ''), image: image || undefined,
       });
       setFreshId(post.id); add(post);
@@ -78,15 +80,16 @@ export default function News() {
     } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
 
+  const authUser = useAuthStore((st) => st.user), authReady = useAuthStore((st) => st.ready);
   const input = 'glass min-h-11 w-full px-4 text-text-hi placeholder:text-text-mid';
   return (
     <main id="main" className="px-5 pb-24 pt-32 md:px-10">
       <PageMeta title="Pack news" description="Who pulled who? Post your pack luck and see everyone's." path="/news" />
       <div className="mx-auto max-w-6xl">
         <PageHeader eyebrow="Just for fun" title="Pack news" lead="Got a big player? Tell the squad — your name, the coins you spent and who you pulled. Everyone sees it." />
+        {!authReady ? null : !authUser ? <LoginGate what="post news" /> : (
         <form onSubmit={submit} className="glass mt-10 grid gap-4 p-5 md:grid-cols-2 md:p-7">
-          <label className="block"><span className="mb-1 block text-xs uppercase tracking-wider text-text-mid">Your name</span>
-            <input name="name" required maxLength={40} className={input} placeholder="Asif Ahmed" /></label>
+          <PostingAs />
           <label className="block"><span className="mb-1 block text-xs uppercase tracking-wider text-text-mid">Coins spent</span>
             <input name="coins" required type="number" min={0} max={100000000} inputMode="numeric" className={input} placeholder="100" /></label>
           <label className="block"><span className="mb-1 block text-xs uppercase tracking-wider text-text-mid">Player you got</span>
@@ -105,6 +108,7 @@ export default function News() {
             <p role="alert" className="text-sm text-aura-3">{error}</p>
           </div>
         </form>
+        )}
 
         <h2 className="sr-only">Latest news</h2>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" style={{ perspective: 1200 }}>

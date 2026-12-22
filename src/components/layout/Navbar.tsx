@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { club } from '@/config/club.config';
@@ -7,6 +7,7 @@ import { dur, easeBezier } from '@/motion/tokens';
 import { ClubWordmark } from '@/components/ui/ClubWordmark';
 import { SoundToggle } from '@/components/ui/SoundToggle';
 import { MobileMenu } from './MobileMenu';
+import { AccountButton } from './AccountButton';
 import { NAV_LINKS } from './navLinks';
 
 export function Navbar() {
@@ -14,6 +15,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const lastY = useRef(0);
+  const touch = useMemo(() => window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768, []);
   const { pathname } = useLocation();
   const close = useCallback(() => setOpen(false), []);
   const joinRef = useRef<HTMLAnchorElement>(null);
@@ -27,14 +29,17 @@ export function Navbar() {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
-      if (Math.abs(y - lastY.current) > 8) {
-        setHidden(y > lastY.current && y > 120);
+      // Phones keep the bar visible always: momentum scroll and the address bar made it vanish at random.
+      if (touch) { setHidden(false); return; }
+      if (y < 120) { setHidden(false); lastY.current = Math.max(0, y); return; }
+      if (Math.abs(y - lastY.current) > 24) {
+        setHidden(y > lastY.current);
         lastY.current = y;
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [touch]);
 
   const hide = hidden && !open;
 
@@ -89,6 +94,7 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <SoundToggle />
+            <AccountButton />
             <Link ref={joinRef} to="/join" className="btn-primary hidden !min-h-11 !min-w-11 !px-5 md:inline-flex">
               Join
             </Link>

@@ -1,7 +1,9 @@
 // Screenshot-submitted match results. GET lists them; POST adds one (already read + checked by the player in the browser).
-// Storage: Vercel Blob — one JSON per match under stats/, optional screenshot under stats-img/.
-import { list, put } from '@vercel/blob';
-import { dedupKey, dhakaDay, validateSubmission, type SubmittedMatch } from './_statsCore';
+// Storage: Neon Postgres (matches) + Vercel Blob (screenshots). Adding a match needs an account.
+import { put } from '@vercel/blob';
+import { getUser } from './_auth';
+import { ensureSchema, sql } from './_db';
+import { dedupKey, validateSubmission, type SubmittedMatch } from './_statsCore';
 
 const MAX_IMG = 1_500_000;
 const PER_PLAYER_PER_DAY = 10;
@@ -17,22 +19,38 @@ function sniff(b: Uint8Array): { ext: string; type: string } | null {
   return null;
 }
 
-async function readAll(limit: number): Promise<SubmittedMatch[]> {
-  const { blobs } = await list({ prefix: 'stats/', limit });
-  const rows = await Promise.all(blobs.map((b) => fetch(b.url).then((r) => r.json()).catch(() => null)));
-  return rows.filter(Boolean) as SubmittedMatch[];
-}
+const toMatch = (r: Record<string, unknown>): SubmittedMatch => ({
+  id: r.id as string, slug: r.slug as string, player: r.player as string, opponent: r.opponent as string,
+  own: r.own as number, opp: r.opp as number, result: r.result as SubmittedMatch['result'], kind: r.kind as SubmittedMatch['kind'],
+  counted: r.counted as boolean, date: r.date as string, goals: (r.goals as number | null) ?? undefined, assists: (r.assists as number | null) ?? undefined,
+  image: (r.image as string | null) ?? undefined, createdAt: new Date(r.created_at as string).toISOString(),
+});
 
 export async function GET() {
   try {
-    return json({ matches: await readAll(1000) }, 200, 'public, s-maxage=10, stale-while-revalidate=60');
+    await ensureSchema();
+    const rows = await sql`select * from matches order by created_at desc limit 2000`;
+    return json({ matches: rows.map(toMatch) }, 200, 'public, s-maxage=10, stale-while-revalidate=60');
   } catch (e) {
     console.error('stats GET failed', e);
     return json({ error: 'Could not load stats' }, 500);
   }
 }
 
+export async function DELETE(request: Request) {
+  const user = await getUser(request).catch(() => null);
+  if (!user) return json({ error: 'Log in first.' }, 401);
+  const id = new URL(request.url).searchParams.get('id') ?? '';
+  const rows = user.role === 'admin'
+    ? await sql`delete from matches where id = ${id} returning id`
+    : await sql`delete from matches where id = ${id} and user_id = ${user.id} returning id`;
+  return rows.length ? json({ ok: true }) : json({ error: 'Not found or not yours.' }, 404);
+}
+
 export async function POST(request: Request) {
+  const user = await getUser(request).catch(() => null);
+  if (!user) return json({ error: 'Log in to add match stats.' }, 401);
+
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'x';
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
@@ -46,14 +64,12 @@ export async function POST(request: Request) {
   const v = validateSubmission(body, new Date(now));
   if (!v.ok) return json({ error: v.error }, 400);
 
-  try {
-    const all = await readAll(1000);
-    const today = dhakaDay(new Date(now));
-    if (all.filter((m) => m.slug === v.value.slug && dhakaDay(new Date(m.createdAt)) === today).length >= PER_PLAYER_PER_DAY)
-      return json({ error: `${v.value.player} already added ${PER_PLAYER_PER_DAY} matches today. Come back tomorrow.` }, 429);
-    const key = dedupKey(v.value);
-    if (all.some((m) => dedupKey(m) === key)) return json({ error: 'This match was already added.' }, 409);
-  } catch (e) { console.error('stats checks failed', e); }
+  await ensureSchema();
+  const today = await sql`select count(*)::int as n from matches where user_id = ${user.id} and (created_at at time zone 'Asia/Dhaka')::date = (now() at time zone 'Asia/Dhaka')::date`;
+  if ((today[0].n as number) >= PER_PLAYER_PER_DAY) return json({ error: `You already added ${PER_PLAYER_PER_DAY} matches today. Come back tomorrow.` }, 429);
+  const same = await sql`select slug, opponent, own, opp, date from matches where slug = ${v.value.slug} and date = ${v.value.date}`;
+  const key = dedupKey(v.value);
+  if (same.some((m) => dedupKey(m as { slug: string; opponent: string; own: number; opp: number; date: string }) === key)) return json({ error: 'This match was already added.' }, 409);
 
   const id = `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   let image: string | undefined;
@@ -68,8 +84,8 @@ export async function POST(request: Request) {
     image = (await put(`stats-img/${id}.${kind.ext}`, bytes, { access: 'public', contentType: kind.type, addRandomSuffix: false })).url;
   }
 
-  const match: SubmittedMatch = { id, ...v.value, image, createdAt: new Date(now).toISOString() };
-  const key = String(9_999_999_999_999 - now).padStart(13, '0');
-  await put(`stats/${key}-${id}.json`, JSON.stringify(match), { access: 'public', contentType: 'application/json', addRandomSuffix: false });
-  return json({ match }, 201);
+  const c = v.value;
+  await sql`insert into matches (id, user_id, slug, player, opponent, own, opp, result, kind, counted, date, goals, assists, image)
+    values (${id}, ${user.id}, ${c.slug}, ${c.player}, ${c.opponent}, ${c.own}, ${c.opp}, ${c.result}, ${c.kind}, ${c.counted}, ${c.date}, ${c.goals ?? null}, ${c.assists ?? null}, ${image ?? null})`;
+  return json({ match: { id, ...c, image, createdAt: new Date(now).toISOString() } as SubmittedMatch }, 201);
 }

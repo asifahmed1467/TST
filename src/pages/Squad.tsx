@@ -1,4 +1,5 @@
 // /squad — full roster (§5.1). All data via selectors; filters/sort are pure client state.
+import { usePlayersVersion } from '@/store/usePlayerEditsStore';
 import { AuraStage } from '@/components/club/AuraStage';
 import { SquadCommunityStats } from '@/components/club/SquadCommunityStats';
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
@@ -62,7 +63,8 @@ function Chip({ active, tier, onClick, children, title }: { active: boolean; tie
 }
 
 export default function Squad() {
-  const all = useMemo(() => getAllPlayers(), []);
+  const pv = usePlayersVersion();
+  const all = useMemo(() => getAllPlayers(), [pv]); // eslint-disable-line react-hooks/exhaustive-deps
   const reduced = useReducedMotion();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<PositionGroup | null>(null);

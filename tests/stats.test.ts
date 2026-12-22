@@ -63,3 +63,31 @@ describe('scoreboard header', () => {
     expect(r.sides).toEqual({ leftName: 'TST-TERMINUS', rightName: 'LORD HUNTER', leftScore: 3, rightScore: 0 });
   });
 });
+
+import { cleanPatch, completeNewPlayer, makeSlug } from '../api/_playerCore';
+import { mergePlayers } from '@/data/playerMerge';
+import type { Player } from '@/types/player';
+describe('player edits', () => {
+  it('cleans and range-checks a patch', () => {
+    const ok = cleanPatch({ name: '  Asif  Ahmed ', overall: '90', stats: { pace: 80, shooting: 80, passing: 80, dribbling: 80, defending: 80, physical: 80 }, evil: 'x' });
+    expect(ok).toEqual({ ok: true, value: { name: 'Asif Ahmed', overall: 90, stats: { pace: 80, shooting: 80, passing: 80, dribbling: 80, defending: 80, physical: 80 } } });
+    expect(cleanPatch({ overall: 120 }).ok).toBe(false);
+    expect(cleanPatch({ position: 'XX' }).ok).toBe(false);
+    expect(cleanPatch({ photo: 'javascript:alert(1)' }).ok).toBe(false);
+    expect(cleanPatch({ socials: { facebook: 'http://x.com' } }).ok).toBe(false);
+  });
+  it('slugifies and requires basics for new players', () => {
+    expect(makeSlug('Md. Rafi Khan')).toBe('md-rafi-khan');
+    expect(completeNewPlayer('x-y', { name: 'X' }).ok).toBe(false);
+  });
+  it('merges edits, hides and adds players', () => {
+    const base = [{ id: 'a', slug: 'a', name: 'A', overall: 70, stats: { pace: 1 } }, { id: 'b', slug: 'b', name: 'B' }] as unknown as Player[];
+    const out = mergePlayers(base, [
+      { slug: 'a', data: { overall: 88, stats: { pace: 9 } } as Partial<Player>, hidden: false, isNew: false },
+      { slug: 'b', data: {}, hidden: true, isNew: false },
+      { slug: 'c', data: { name: 'C' } as Partial<Player>, hidden: false, isNew: true },
+    ]);
+    expect(out.map((p) => p.slug)).toEqual(['a', 'c']);
+    expect(out[0]).toMatchObject({ overall: 88, name: 'A' });
+  });
+});

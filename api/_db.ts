@@ -20,6 +20,11 @@ export function ensureSchema(): Promise<void> {
     await sql`create table if not exists player_edits (
       slug text primary key, data jsonb not null default '{}'::jsonb, hidden boolean not null default false,
       is_new boolean not null default false, updated_at timestamptz not null default now())`;
+    await sql`alter table users add column if not exists email_verified boolean not null default false`;
+    await sql`alter table users add column if not exists pw_changed_at timestamptz not null default now()`;
+    await sql`create table if not exists auth_tokens (
+      id serial primary key, user_id int not null references users(id) on delete cascade, kind text not null,
+      token_hash text not null unique, expires_at timestamptz not null, used boolean not null default false, created_at timestamptz not null default now())`;
     await sql`create index if not exists news_created on news (created_at desc)`;
     await sql`create index if not exists matches_created on matches (created_at desc)`;
   })().catch((e) => { ready = undefined; throw e; });

@@ -19,7 +19,7 @@ const HeroScene = lazy(() => import('@/three/scenes/HeroScene'));
  * HANDOFF: importing that named export statically would pull the whole three chunk into the entry,
  * so it is duplicated here until it lives in a three-free module.
  */
-const SHARDS = Array.from({ length: 12 }, (_, i) => ({ x: `${6 + ((i * 37) % 88)}%`, d: `${7 + (i % 5) * 1.6}s`, delay: `${-(i * 0.9)}s`, s: 0.7 + (i % 4) * 0.25, dx: `${((i % 3) - 1) * 28}px`, c2: i % 3 === 0 }));
+const SHARDS = Array.from({ length: 8 }, (_, i) => ({ x: `${6 + ((i * 37) % 88)}%`, d: `${7 + (i % 5) * 1.6}s`, delay: `${-(i * 0.9)}s`, s: 0.7 + (i % 4) * 0.25, dx: `${((i % 3) - 1) * 28}px`, c2: i % 3 === 0 }));
 const STREAKS = [{ y: '22%', delay: '0s' }, { y: '46%', delay: '-1.8s' }, { y: '60%', delay: '-3.2s' }];
 
 /** Phone hero background: pure CSS (transform/opacity only), so it stays smooth without WebGL. */

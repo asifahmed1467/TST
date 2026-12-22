@@ -38,7 +38,10 @@ export function AuraField() {
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
     const resize = () => {
-      w = window.innerWidth; h = window.innerHeight;
+      // Phones fire `resize` whenever the address bar slides in/out (height only). Re-allocating the canvas then
+      // clears it for a frame (a visible blink) and reshuffles every ember. Only react to real size changes.
+      if (w && small && window.innerWidth === w && Math.abs(window.innerHeight - h) < 160 && window.innerHeight <= h + 160) return;
+      w = window.innerWidth; h = Math.max(window.innerHeight, small ? Math.round(window.screen.height * 0.9) : 0);
       cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       embers = Array.from({ length: N }, () => mk(true));
     };

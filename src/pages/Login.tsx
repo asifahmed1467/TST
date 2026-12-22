@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageMeta } from '@/components/ui/PageMeta';
 import { getAllPlayers } from '@/data/selectors';
-import { useAuthStore } from '@/store/useAuthStore';
+import { AuthError, useAuthStore } from '@/store/useAuthStore';
 
 const field = 'glass min-h-12 w-full px-4 text-text-hi placeholder:text-text-mid focus:outline-none focus-visible:ring-2 focus-visible:ring-aura-1';
 const lab = 'mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text-mid';
@@ -20,7 +20,11 @@ function strength(p: string): { score: number; label: string } {
 export default function Login() {
   const [params] = useSearchParams();
   const nav = useNavigate();
-  const { user, login, signup } = useAuthStore();
+  const { user, login, signup, resend, forgot, mailEnabled } = useAuthStore();
+  // 'check' = we emailed a confirmation link; 'forgot' = ask for a reset link; 'forgot-sent' = reset link emailed.
+  const [view, setView] = useState<'form' | 'check' | 'forgot' | 'forgot-sent'>('form');
+  const [sentTo, setSentTo] = useState('');
+  const [note, setNote] = useState('');
   const [mode, setMode] = useState<'login' | 'signup'>(params.get('mode') === 'signup' ? 'signup' : 'login');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,12 +40,25 @@ export default function Login() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setBusy(true); setError('');
+    const email = String(f.get('email') ?? '').trim();
     try {
-      if (mode === 'login') await login({ email: String(f.get('email')), password: String(f.get('password')) });
-      else await signup({ name: String(f.get('name')), email: String(f.get('email')), password: String(f.get('password')), playerSlug: String(f.get('player') ?? '') || undefined, website: String(f.get('website') ?? '') });
-    } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+      if (view === 'forgot') { await forgot(email); setSentTo(email); setView('forgot-sent'); return; }
+      if (mode === 'login') await login({ email, password: String(f.get('password')) });
+      else {
+        const res = await signup({ name: String(f.get('name')), email, password: String(f.get('password')), playerSlug: String(f.get('player') ?? '') || undefined, website: String(f.get('website') ?? '') });
+        if (res.pending) { setSentTo(email); setView('check'); }
+      }
+    } catch (err) {
+      setError((err as Error).message);
+      if (err instanceof AuthError && err.needsVerify) { setSentTo(email); setView('check'); setError(''); }
+    } finally { setBusy(false); }
   }
   const st = strength(pw);
+
+  async function again() {
+    setNote(''); setError('');
+    try { await resend(sentTo); setNote('Sent again. Check your inbox and spam folder.'); } catch (e) { setError((e as Error).message); }
+  }
 
   return (
     <main id="main" className="grid min-h-[100dvh] place-items-center px-4 pb-16 pt-28">
@@ -61,6 +78,37 @@ export default function Login() {
         </aside>
 
         <section className="p-6 sm:p-8" aria-labelledby="auth-title">
+          {view === 'check' ? (
+            <div role="status" className="py-4 text-center">
+              <p aria-hidden className="text-5xl">✉️</p>
+              <h1 id="auth-title" className="mt-4 font-display text-2xl font-black uppercase text-text-hi">Check your email</h1>
+              <p className="mx-auto mt-3 max-w-xs text-sm text-text-mid">We sent a confirmation link to <strong className="text-text-hi">{sentTo}</strong>. Tap it to activate your account, then log in. The link works for 24 hours.</p>
+              <p aria-live="polite" className="mt-3 min-h-5 text-sm text-aura-2">{note}</p>
+              <p role="alert" className="min-h-5 text-sm text-aura-3">{error}</p>
+              <button type="button" onClick={() => void again()} className="mt-2 min-h-11 rounded-full border border-white/20 px-5 text-xs font-bold uppercase tracking-wider text-text-hi">Send the email again</button>
+              <p className="mt-4"><button type="button" className="text-sm text-text-mid underline underline-offset-4" onClick={() => { setView('form'); setMode('login'); setNote(''); setError(''); }}>Back to log in</button></p>
+            </div>
+          ) : view === 'forgot-sent' ? (
+            <div role="status" className="py-4 text-center">
+              <p aria-hidden className="text-5xl">✉️</p>
+              <h1 id="auth-title" className="mt-4 font-display text-2xl font-black uppercase text-text-hi">Check your email</h1>
+              <p className="mx-auto mt-3 max-w-xs text-sm text-text-mid">If an account exists for <strong className="text-text-hi">{sentTo}</strong>, we sent a link to choose a new password. It works for 1 hour. Check spam too.</p>
+              <p className="mt-6"><button type="button" className="text-sm text-text-mid underline underline-offset-4" onClick={() => { setView('form'); setMode('login'); }}>Back to log in</button></p>
+            </div>
+          ) : view === 'forgot' ? (
+            <>
+              <h1 id="auth-title" className="font-display text-2xl font-black uppercase text-text-hi">Forgot password?</h1>
+              <p className="mt-1 text-sm text-text-mid">Enter your email and we will send you a link to choose a new one.</p>
+              <form onSubmit={submit} className="mt-6 grid gap-4">
+                <label className="block"><span className={lab}>Email</span>
+                  <input name="email" type="email" required autoComplete="email" inputMode="email" placeholder="you@example.com" className={field} /></label>
+                <p role="alert" aria-live="assertive" className="min-h-5 text-sm text-aura-3">{error}</p>
+                <button disabled={busy} className="btn-primary min-h-12 font-display text-sm font-bold uppercase tracking-wider disabled:opacity-60">{busy ? 'Please wait…' : 'Send reset link'}</button>
+              </form>
+              <p className="mt-5 text-center"><button type="button" className="text-sm text-text-mid underline underline-offset-4" onClick={() => { setView('form'); setError(''); }}>Back to log in</button></p>
+            </>
+          ) : (
+          <>
           <div role="tablist" aria-label="Account" className="mb-6 grid grid-cols-2 rounded-2xl bg-white/5 p-1">
             {(['login', 'signup'] as const).map((m) => (
               <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(''); }}
@@ -70,7 +118,7 @@ export default function Login() {
             ))}
           </div>
           <h1 id="auth-title" className="font-display text-2xl font-black uppercase text-text-hi">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-          <p className="mt-1 text-sm text-text-mid">{mode === 'login' ? 'Log in to post news and add stats.' : 'It takes 20 seconds. No email verification needed.'}</p>
+          <p className="mt-1 text-sm text-text-mid">{mode === 'login' ? 'Log in to post news and add stats.' : mailEnabled ? 'We will email you a link to confirm your address.' : 'It takes 20 seconds.'}</p>
 
           <form onSubmit={submit} className="mt-6 grid gap-4" noValidate={false}>
             {mode === 'signup' ? (
@@ -100,6 +148,7 @@ export default function Login() {
                 </select></label>
             ) : null}
             <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+            {mode === 'login' && mailEnabled ? <p className="-mt-2 text-right"><button type="button" className="text-xs text-text-mid underline underline-offset-4 hover:text-text-hi" onClick={() => { setView('forgot'); setError(''); }}>Forgot password?</button></p> : null}
             <p role="alert" aria-live="assertive" className="min-h-5 text-sm text-aura-3">{error}</p>
             <button disabled={busy} className="btn-primary min-h-12 font-display text-sm font-bold uppercase tracking-wider disabled:opacity-60">
               {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
@@ -111,6 +160,8 @@ export default function Login() {
               {mode === 'login' ? 'Create an account' : 'Log in'}
             </button>
           </p>
+          </>
+          )}
           <p className="mt-4 text-center text-xs text-text-mid"><Link to="/" className="underline underline-offset-4">Back to home</Link></p>
         </section>
       </div>

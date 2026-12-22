@@ -5,6 +5,12 @@ import type { Killable } from '../timelines/types';
 const SKIP = '[data-aura-skip], [aria-labelledby="hero-title"]';
 
 export function mobileReveal(main: Element): Killable {
+  // Every infinite CSS animation in a block that is off screen is paused (and resumes when it comes back).
+  const blocks = Array.from(main.querySelectorAll<HTMLElement>('main > section, main > div, [data-hero-pin]'));
+  const pauser = new IntersectionObserver((entries) => {
+    for (const e of entries) (e.target as HTMLElement).classList.toggle('m-off', !e.isIntersecting);
+  }, { rootMargin: '120px 0px 120px 0px' });
+  blocks.forEach((b) => pauser.observe(b));
   const sections = Array.from(main.querySelectorAll<HTMLElement>('section')).filter((s) => !s.matches(SKIP) && !s.closest(SKIP));
   const vh = window.innerHeight;
   const hidden: HTMLElement[] = [];
@@ -14,7 +20,7 @@ export function mobileReveal(main: Element): Killable {
     s.classList.add('m-rev');
     hidden.push(s);
   });
-  if (!hidden.length) return { kill: () => undefined };
+  if (!hidden.length) return { kill: () => { pauser.disconnect(); blocks.forEach((b) => b.classList.remove('m-off')); } };
 
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
@@ -25,6 +31,8 @@ export function mobileReveal(main: Element): Killable {
 
   return {
     kill: () => {
+      pauser.disconnect();
+      blocks.forEach((b) => b.classList.remove('m-off'));
       io.disconnect();
       hidden.forEach((s) => s.classList.remove('m-rev', 'm-in'));
     },

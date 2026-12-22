@@ -38,6 +38,7 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
       {open ? (
         <div role="menu" className="glass glass--blur absolute right-0 top-[calc(100%+8px)] z-[120] w-56 overflow-hidden py-1">
           <p className="truncate px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-text-mid">{user.name}{user.role === 'admin' ? ' · admin' : ''}</p>
+          <Link role="menuitem" to="/account" className={item}>My account</Link>
           <Link role="menuitem" to="/news" className={item}>Post news</Link>
           <Link role="menuitem" to="/submit-stats" className={item}>Add match stats</Link>
           {user.role === 'admin' ? <Link role="menuitem" to="/admin" className={`${item} font-bold text-aura-1`}>Admin console</Link> : null}

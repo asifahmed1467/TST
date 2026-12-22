@@ -1,5 +1,5 @@
 // Email + password accounts. Passwords: scrypt hash. Session: HttpOnly cookie with an HMAC-signed token (no extra libraries).
-import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { ensureSchema, sql } from './_db.js';
 
 export interface User { id: number; email: string; name: string; role: 'user' | 'admin'; playerSlug: string | null }
@@ -23,10 +23,10 @@ export async function verifyPassword(pw: string, stored: string): Promise<boolea
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString('base64url');
 export function signToken(uid: number, now = Date.now()): string {
-  const body = b64(JSON.stringify({ uid, exp: Math.floor(now / 1000) + MAX_AGE }));
+  const body = b64(JSON.stringify({ uid, iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + MAX_AGE }));
   return `${body}.${createHmac('sha256', secret()).update(body).digest('base64url')}`;
 }
-export function readToken(token: string, now = Date.now()): number | null {
+export function readSession(token: string, now = Date.now()): { uid: number; iat: number } | null {
   if (!secret()) return null;
   const [body, sig] = token.split('.');
   if (!body || !sig) return null;
@@ -34,21 +34,29 @@ export function readToken(token: string, now = Date.now()): number | null {
   const have = Buffer.from(sig, 'base64url');
   if (want.length !== have.length || !timingSafeEqual(want, have)) return null;
   try {
-    const { uid, exp } = JSON.parse(Buffer.from(body, 'base64url').toString()) as { uid: number; exp: number };
-    return exp * 1000 > now && Number.isInteger(uid) ? uid : null;
+    const { uid, exp, iat } = JSON.parse(Buffer.from(body, 'base64url').toString()) as { uid: number; exp: number; iat?: number };
+    return exp * 1000 > now && Number.isInteger(uid) ? { uid, iat: iat ?? 0 } : null;
   } catch { return null; }
 }
+
+export const readToken = (token: string, now = Date.now()): number | null => readSession(token, now)?.uid ?? null;
+
+/** One-time links (verify email / reset password): the raw token goes in the email, only its hash is stored. */
+export const newLinkToken = () => { const raw = randomBytes(32).toString('base64url'); return { raw, hash: hashLinkToken(raw) }; };
+export const hashLinkToken = (raw: string) => createHash('sha256').update(raw).digest('hex');
 
 export const sessionCookie = (uid: number) => `${COOKIE}=${signToken(uid)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${MAX_AGE}`;
 export const clearCookie = () => `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 
 export async function getUser(request: Request): Promise<User | null> {
   const m = /(?:^|;\s*)tst_session=([^;]+)/.exec(request.headers.get('cookie') ?? '');
-  const uid = m ? readToken(m[1]) : null;
-  if (!uid) return null;
+  const s = m ? readSession(m[1]) : null;
+  if (!s) return null;
   await ensureSchema();
-  const rows = await sql`select id, email, name, role, player_slug from users where id = ${uid}`;
+  const rows = await sql`select id, email, name, role, player_slug, floor(extract(epoch from pw_changed_at))::bigint as pwc from users where id = ${s.uid}`;
   const r = rows[0];
+  // A password change/reset signs out every older session.
+  if (r && s.iat < Number(r.pwc)) return null;
   return r ? { id: r.id as number, email: r.email as string, name: r.name as string, role: r.role === 'admin' ? 'admin' : 'user', playerSlug: (r.player_slug as string | null) ?? null } : null;
 }
 

@@ -26,6 +26,8 @@ const Community = lazy(() => import('./pages/Community'));
 const News = lazy(() => import('./pages/News'));
 const SubmitStats = lazy(() => import('./pages/SubmitStats'));
 const Login = lazy(() => import('./pages/Login'));
+const AuthLink = lazy(() => import('./pages/AuthLink'));
+const Account = lazy(() => import('./pages/Account'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Join = lazy(() => import('./pages/Join'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -69,6 +71,9 @@ export default function App() {
             <Route path="/submit-stats" element={<SubmitStats />} />
             <Route path="/login" element={<Login />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/verify" element={<AuthLink />} />
+            <Route path="/reset" element={<AuthLink />} />
+            <Route path="/account" element={<Account />} />
             <Route path="/join" element={<Join />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

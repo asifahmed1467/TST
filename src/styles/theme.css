@@ -756,3 +756,7 @@ main#main { overflow-x: clip; }
 .m-rev { opacity: 0; transform: translate3d(0, 20px, 0); transition: opacity .55s cubic-bezier(.22, 1, .36, 1), transform .55s cubic-bezier(.22, 1, .36, 1); }
 .m-rev.m-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .m-rev { opacity: 1; transform: none; transition: none; } }
+
+/* Phones: nothing animates (or is painted) while it is far off screen. */
+.m-off, .m-off *, .m-off *::before, .m-off *::after { animation-play-state: paused !important; }
+

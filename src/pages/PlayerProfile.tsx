@@ -1,8 +1,7 @@
 // /player/:slug (§5.2). Everything from selectors; unknown slug -> themed NotFound.
-import { AuraStage } from '@/components/club/AuraStage';
 import { playerBio } from '@/data/bios';
 import { getCommunityFor, winRate, type Line } from '@/data/community';
-import { useRef, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, Facebook } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { PageMeta } from '@/components/ui/PageMeta';
@@ -22,6 +21,8 @@ import { fx, stagger, useBreathe, useDrift, useIgnite, useOrbit, useParallax, us
 import { useInViewOnce } from '@/hooks/useInViewOnce';
 import type { Player } from '@/types/player';
 import { NotFoundView } from './NotFound';
+
+const PlayerAuraScene = lazy(() => import('@/three/scenes/PlayerAuraScene'));
 
 const FOOT = { Left: 'Left foot', Right: 'Right foot', Both: 'Both feet' } as const;
 const fmtDate = (iso?: string) => {
@@ -276,7 +277,7 @@ function MatchRecord({ player }: { player: Player }) {
           <p className="font-mono text-xs text-text-mid">{r.wins}W · {r.draws}D · {r.losses}L</p>
         </div>
       </div>
-      <p className="mt-3 font-mono text-xs text-text-mid">Source: COBEG, snapshot 16 Dec 2026</p>
+      <p className="mt-3 font-mono text-xs text-text-mid">Source: COBEG, updated twice a day</p>
     </Reveal>
   );
 }
@@ -287,6 +288,11 @@ export default function PlayerProfile() {
   if (!player) return <NotFoundView kind="player" />;
 
   const { prev, next } = getPrevNext(player.slug);
+  const cm = getCommunityFor(player);
+  const total = {
+    played: (cm.cobeg?.played ?? 0) + (cm.efob?.played ?? 0), wins: (cm.cobeg?.wins ?? 0) + (cm.efob?.wins ?? 0),
+    draws: (cm.cobeg?.draws ?? 0) + (cm.efob?.draws ?? 0), losses: (cm.cobeg?.losses ?? 0) + (cm.efob?.losses ?? 0), gf: 0, ga: 0,
+  };
   const flag = countryFlag(player.country);
   const highlights = player.highlights ?? [];
   type FactItem = { label: string; value: ReactNode };
@@ -311,7 +317,7 @@ export default function PlayerProfile() {
         path={`/player/${player.slug}`}
         image={player.photo ? resolvePhoto(player.photo) : '/og.jpg'}
       />
-      <AuraStage tone={`var(--tier-${player.tier})`} />
+      <Suspense fallback={null}><PlayerAuraScene seed={{ slug: player.slug, tier: player.tier, matches: total.played, winRate: winRate(total), overall: player.overall }} /></Suspense>
       <ProfileHero player={player} />
 
       <div className="mx-auto flex max-w-7xl flex-col gap-16 px-5 pb-20 md:gap-24 md:px-10 md:pb-28">

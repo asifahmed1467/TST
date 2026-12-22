@@ -43,3 +43,11 @@ export function totalsFrom(matches: SubmittedMatch[]): { club: Line; bySlug: Rec
 export const addLines = (a: Line, b: Line): Line => ({
   played: a.played + b.played, wins: a.wins + b.wins, draws: a.draws + b.draws, losses: a.losses + b.losses, gf: a.gf + b.gf, ga: a.ga + b.ga,
 });
+
+export interface OppHit { id: string; type: 'player' | 'club'; name: string; club: string }
+/** Every registered COBEG player and club (live search; nothing stored here). */
+export async function searchOpponents(q: string, signal?: AbortSignal): Promise<OppHit[]> {
+  const r = await fetch(`/api/cobeg-search?q=${encodeURIComponent(q)}`, { signal });
+  if (!r.ok) return [];
+  return ((await r.json()) as { results: OppHit[] }).results;
+}

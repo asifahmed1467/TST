@@ -1,5 +1,5 @@
 // /submit-stats — upload a match screenshot, read it in the browser (OCR), check/fix the numbers, save to Overall.
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { PageMeta } from '@/components/ui/PageMeta';
@@ -8,7 +8,7 @@ import { topOpponents } from '@/data/clubStats';
 import { prepareImage } from '@/lib/news';
 import { readScreenshot } from '@/lib/ocr';
 import { parseScreen, type Sides } from '@/lib/ocrParse';
-import { KIND_LABEL, postMatch, type MatchKind, type SubmittedMatch } from '@/lib/stats';
+import { KIND_LABEL, postMatch, searchOpponents, type MatchKind, type OppHit, type SubmittedMatch } from '@/lib/stats';
 import { useSubmittedStore } from '@/store/useSubmittedStore';
 
 const today = () => new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10);
@@ -32,7 +32,17 @@ export default function SubmitStats() {
   const [busy, setBusy] = useState(false);
   const [sides, setSides] = useState<Sides | null>(null);
   const [mySide, setMySide] = useState<'left' | 'right'>('left');
+  const [hits, setHits] = useState<OppHit[]>([]);
   const [saved, setSaved] = useState<SubmittedMatch | null>(null);
+
+  // Opponent type-ahead: all registered COBEG players and clubs.
+  useEffect(() => {
+    const q = opponent.trim();
+    if (q.length < 2) { setHits([]); return; }
+    const ctl = new AbortController();
+    const t = setTimeout(() => { searchOpponents(q, ctl.signal).then(setHits).catch(() => undefined); }, 250);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [opponent]);
 
   async function pick(f?: File) {
     setError(''); setNote('');
@@ -98,7 +108,11 @@ export default function SubmitStats() {
             </select></label>
           <label className="block"><span className={label}>Opponent name</span>
             <input required list="opp-list" value={opponent} onChange={(e) => setOpponent(e.target.value)} maxLength={50} placeholder="Opponent or team" className={input} />
-            <datalist id="opp-list">{topOpponents.map((o) => <option key={o.team} value={o.team} />)}</datalist></label>
+            <datalist id="opp-list">
+              {hits.map((h) => <option key={`${h.type}${h.id}${h.name}`} value={h.name} label={h.type === 'club' ? 'Club' : `Player · ${h.club}`} />)}
+              {topOpponents.map((o) => <option key={o.team} value={o.team} label="Club" />)}
+            </datalist>
+            <span className="mt-1 block text-xs text-text-mid">Start typing: all COBEG players and clubs show up. Any other name also works.</span></label>
 
           <div className="md:col-span-2">
             <span className={label}>Match screenshot</span>

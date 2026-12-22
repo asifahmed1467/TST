@@ -1,0 +1,107 @@
+.credit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3.5rem 0 1rem;
+  text-align: center;
+}
+.credit__line {
+  height: 1px;
+  width: min(32rem, 70%);
+  background: linear-gradient(90deg, transparent, var(--aura-2), var(--aura-1), var(--aura-3), transparent);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform var(--dur-cinematic) var(--ease-surge), opacity var(--dur-reveal) var(--ease-aura);
+}
+.credit.is-in .credit__line { transform: scaleX(1); opacity: 0.8; }
+
+.credit__by {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--text-low, #7d769a);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--dur-reveal) var(--ease-aura) 0.2s, transform var(--dur-reveal) var(--ease-aura) 0.2s;
+}
+.credit.is-in .credit__by { opacity: 1; transform: none; }
+
+.credit__name {
+  display: flex;
+  justify-content: center;
+  font-family: Unbounded, sans-serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 8vw, 5rem);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--aura-1) 55%, transparent));
+}
+.credit__ch {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.6em) scale(0.8);
+  filter: blur(10px);
+  background: linear-gradient(100deg, var(--aura-1) 0%, var(--aura-2) 30%, #fff 45%, var(--aura-3) 60%, var(--legend) 80%, var(--aura-1) 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.credit.is-in .credit__ch {
+  animation:
+    credit-ignite var(--dur-reveal) var(--ease-surge) calc(0.45s + var(--i) * 70ms) forwards,
+    credit-shimmer 5s linear calc(1.6s + var(--i) * 70ms) infinite,
+    credit-breathe 3.6s var(--ease-breathe) calc(1.6s + var(--i) * 120ms) infinite;
+}
+
+.credit__rights {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-mid, #a8a1c4);
+  opacity: 0;
+  transition: opacity var(--dur-reveal) var(--ease-aura) 1.4s;
+}
+.credit.is-in .credit__rights { opacity: 1; }
+
+@keyframes credit-ignite {
+  0% { opacity: 0; transform: translateY(0.6em) scale(0.8); filter: blur(10px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes credit-shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 300% 50%; }
+}
+@keyframes credit-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.06em); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credit__line, .credit__by, .credit__rights { opacity: 1; transform: none; transition: none; }
+  .credit__line { transform: scaleX(1); }
+  .credit__ch { opacity: 1; transform: none; filter: none; animation: none !important; }
+}
+
+@keyframes music-pulse {
+  0%, 100% { transform: translateY(0); box-shadow: 0 0 22px -6px var(--aura-1); }
+  50% { transform: translateY(-4px); box-shadow: 0 0 34px -2px var(--aura-2); }
+}
+@media (prefers-reduced-motion: reduce) { @keyframes music-pulse { 0%, 100% { transform: none; } } }
+
+@keyframes menu-sheen{0%,55%{transform:translateX(0)}100%{transform:translateX(480%)}}
+@media (prefers-reduced-motion:reduce){[style*="menu-sheen"],.group span[class*="menu-sheen"]{animation:none!important}}
+
+/* Route transition: fast, GPU-only. No fill-mode so no lingering transform (keeps position:fixed/sticky children correct). */
+@keyframes route-in{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+.route-in{animation:route-in .32s cubic-bezier(.22,1,.36,1)}
+@keyframes nav-line{0%{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.nav-line{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;transform-origin:left;
+  background:linear-gradient(90deg,#7c3aed,#06b6d4,#d946ef,#facc15);box-shadow:0 0 14px #7c3aed;animation:nav-line .55s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.route-in{animation:none}.nav-line{display:none}}

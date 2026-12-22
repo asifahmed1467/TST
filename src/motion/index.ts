@@ -1,0 +1,20 @@
+// Aura motion system — public API.
+export * from './tokens';
+export * from './palette';
+export * from './hooks';
+export * from './primitives/target';
+export * from './primitives/breathe';
+export * from './primitives/charge';
+export * from './primitives/surge';
+export * from './primitives/ignite';
+export * from './primitives/shimmer';
+export * from './primitives/drift';
+export * from './primitives/orbit';
+export * from './gsapSetup';
+export * from './timelines';
+export { trackAssetProgress } from './assetProgress';
+export * from './useParallax';
+export * from './cinema';
+export * from './device';
+export { gateLoop } from './primitives/idle';
+export { scrollProgress } from './scrollProgress';

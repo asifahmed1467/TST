@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background: var(--void);
+    color: var(--text-hi);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-size: clamp(0.95rem, 1.1vw, 1.1rem);
+    background: transparent; /* html paints --void; ScrollWorld (z-index -1) shows through */
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 2px solid var(--aura-2);
+    outline-offset: 3px;
+    box-shadow: 0 0 24px -2px var(--aura-2);
+  }
+  html { scroll-padding-top: 5rem; }
+  body { min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+  ::selection { background: color-mix(in srgb, var(--aura-1) 60%, transparent); color: #fff; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  .font-num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  h1 {
+    font-family: Unbounded, sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    font-size: clamp(3rem, 9vw, 9rem);
+  }
+  h2 {
+    font-family: Unbounded, sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+  }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }

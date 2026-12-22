@@ -26,13 +26,12 @@
 @keyframes as-tumble { from { transform: rotateX(0) rotateY(0) rotateZ(0); } to { transform: rotateX(360deg) rotateY(540deg) rotateZ(180deg); } }
 @media (prefers-reduced-motion: reduce) { .as__beam, .as__spokes, .as__ring, .as__shard { animation: none; } .as__ring { opacity: .25; transform: scale(1.5); } }
 
-/* Phones / touch: no blur filters, no blend modes, fewer layers -> steady 60fps */
-@media (max-width: 768px), (pointer: coarse) {
-  .as__beam { filter: none; mix-blend-mode: normal; width: min(70vmin, 360px); margin-left: calc(min(70vmin, 360px) / -2); }
-  .as__beam--core { display: none; }
-  .as__spokes { opacity: .55; }
-  .as__ring { box-shadow: 0 0 24px 2px var(--c); border-width: 3px; }
-  .as__ring:nth-of-type(3), .as__ring:nth-of-type(4) { display: none; }
-  .as__shard { box-shadow: none; filter: none !important; }
-  .as__floor, .as__spokes, .as__ring { will-change: transform; }
-}
+/* Phones / touch: AuraStageLite — static gradients + two slow transform-only rings (no blur, no blend, no big plane) */
+.as--lite .as__beam { filter: none; mix-blend-mode: normal; animation: none; opacity: .8; width: min(80vmin, 380px); margin-left: calc(min(80vmin, 380px) / -2); }
+.as__glow { position: absolute; left: 0; right: 0; bottom: 0; height: 55%;
+  background: radial-gradient(70% 90% at 50% 100%, color-mix(in srgb, var(--c) 38%, transparent), transparent 70%); }
+.as__lring { position: absolute; left: 50%; bottom: -22vmin; width: 70vmin; height: 70vmin; margin-left: -35vmin; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--c) 80%, transparent); opacity: 0; transform: scale(.2); animation: as-lpulse 6s ease-out infinite; will-change: transform, opacity; }
+.as__lring--b { animation-delay: -3s; border-color: color-mix(in srgb, var(--aura-2) 80%, transparent); }
+@keyframes as-lpulse { 0% { transform: scale(.2); opacity: 0; } 15% { opacity: .8; } 100% { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .as__lring { animation: none; opacity: .25; transform: scale(1.2); } }

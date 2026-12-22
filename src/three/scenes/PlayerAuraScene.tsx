@@ -100,7 +100,7 @@ function Aura({ seed, mobile }: { seed: AuraSeed; mobile: boolean }) {
     const [p, q] = KNOTS[h % KNOTS.length];
     const calm = Math.min(1, Math.max(0, (seed.winRate - 25) / 50)); // 0 turbulent .. 1 calm
     const power = Math.min(1, seed.matches / 450);
-    return { c1: base, c2: alt, p, q, amp: 0.46 - calm * 0.28, glow: 0.8 + power * 0.7, count: Math.round((260 + power * 640) * (mobile ? 0.5 : 1)), speed: 0.7 + (1 - calm) * 0.8 };
+    return { c1: base, c2: alt, p, q, amp: 0.46 - calm * 0.28, glow: 0.8 + power * 0.7, count: Math.round((260 + power * 640) * (mobile ? 0.22 : 1)), speed: 0.7 + (1 - calm) * 0.8 };
   }, [seed, h, mobile]);
 
   const uni = useMemo(() => ({
@@ -139,11 +139,11 @@ function Aura({ seed, mobile }: { seed: AuraSeed; mobile: boolean }) {
   return (
     <group ref={group}>
       <mesh>
-        <icosahedronGeometry args={[1.3, mobile ? 24 : 48]} />
+        <icosahedronGeometry args={[1.3, mobile ? 12 : 48]} />
         <shaderMaterial vertexShader={CORE_V} fragmentShader={CORE_F} uniforms={uni.core} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
       <mesh ref={knot}>
-        <torusKnotGeometry args={[2.15, 0.04, mobile ? 220 : 420, 6, cfg.p, cfg.q]} />
+        <torusKnotGeometry args={[2.15, 0.04, mobile ? 140 : 420, mobile ? 4 : 6, cfg.p, cfg.q]} />
         <shaderMaterial vertexShader={KNOT_V} fragmentShader={KNOT_F} uniforms={uni.knot} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
       <points geometry={geo}>
@@ -161,7 +161,7 @@ export function PlayerAuraScene({ seed }: { seed: AuraSeed }) {
   return (
     <SceneBoundary fallback={fallback}>
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10" style={{ background: 'radial-gradient(90% 70% at 50% 100%, color-mix(in srgb, var(--c) 16%, #04060d), #04060d 70%)' }}>
-        <Canvas dpr={mobile ? 1 : [1, 1.6]} camera={{ position: [0, 0, 7.5], fov: 45 }} gl={{ alpha: true, antialias: !mobile, powerPreference: 'high-performance' }} style={{ opacity: mobile ? 0.7 : 1 }}>
+        <Canvas dpr={mobile ? 0.9 : [1, 1.6]} camera={{ position: [0, 0, 7.5], fov: 45 }} gl={{ alpha: true, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false }} style={{ opacity: mobile ? 0.7 : 1 }}>
           <Aura seed={seed} mobile={mobile} />
         </Canvas>
         {/* readability scrim: keeps body copy clear while the aura glides behind it */}

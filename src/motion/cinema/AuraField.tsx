@@ -16,7 +16,7 @@ export function AuraField() {
     let w = 0, h = 0, raf = 0, last = performance.now(), t = 0;
     const small = window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
     const dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
-    const N = reduced ? 0 : small ? 22 : 80;
+    const N = reduced ? 0 : small ? 12 : 80;
     // Pre-rendered glow sprites (one per hue): drawImage is far cheaper than a new radial gradient per particle per frame.
     const sprites = new Map<number, HTMLCanvasElement>();
     for (const hue of [42, 190, 350]) {

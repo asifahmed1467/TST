@@ -19,7 +19,25 @@ function Shard({ i, px, py, scrollY }: { i: number; px: ReturnType<typeof useMot
   );
 }
 
+const isTouch = () => typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
+
+/** Phones: pure CSS, no framer values, no big rotated plane. One slow compositor-only pulse. */
+function AuraStageLite({ tone }: { tone: string }) {
+  return (
+    <div aria-hidden className="as as--lite" style={{ ['--c' as string]: tone }}>
+      <span className="as__beam" />
+      <span className="as__glow" />
+      <span className="as__lring" /><span className="as__lring as__lring--b" />
+    </div>
+  );
+}
+
 export function AuraStage({ tone = 'var(--aura-1)' }: { tone?: string }) {
+  const touch = useMemo(isTouch, []);
+  return touch ? <AuraStageLite tone={tone} /> : <AuraStageFull tone={tone} />;
+}
+
+function AuraStageFull({ tone }: { tone: string }) {
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const sp = useSpring(scrollYProgress, { stiffness: 60, damping: 18, mass: 0.6 });
@@ -53,6 +71,6 @@ export function AuraStage({ tone = 'var(--aura-1)' }: { tone?: string }) {
   );
 }
 
-function reducedCount() { return typeof window !== 'undefined' && window.innerWidth < 768 ? 6 : 16; }
+function reducedCount() { return 16; }
 
 export default AuraStage;

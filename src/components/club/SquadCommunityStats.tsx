@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { CountTiles, WdlBar } from '@/components/club/ClubBits';
 import { PlayerAuraCard } from '@/components/club/PlayerAuraCard';
+import { PlayerAuraCardLite } from '@/components/club/PlayerAuraCardLite';
 import { GlassPanel } from '@/components/ui/GlassPanel';
 import { cobegClub, efobClub, getPlayerCommunity, overallClub, winRate, type Line } from '@/data/community';
 
@@ -13,7 +14,10 @@ const TABS: { id: Tab; label: string; tone: string }[] = [
 ];
 const CLUB: Record<Tab, Line> = { overall: overallClub, cobeg: cobegClub, efob: efobClub };
 
+const isTouch = () => typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
+
 export function SquadCommunityStats() {
+  const touch = useMemo(isTouch, []);
   const [tab, setTab] = useState<Tab>('overall');
   const rows = useMemo(() => getPlayerCommunity(), []);
   const list = useMemo(
@@ -47,7 +51,9 @@ export function SquadCommunityStats() {
         </div>
         <WdlBar w={club.wins} d={club.draws} l={club.losses} className="mt-4" />
         <ul className="mt-6 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" style={{ perspective: 1400 }}>
-          {list.map(({ p, l }, i) => <PlayerAuraCard key={`${tab}-${p.id}`} player={p} line={l} rank={i + 1} tone={tone} index={i} />)}
+          {list.map(({ p, l }, i) => touch
+            ? <PlayerAuraCardLite key={`${tab}-${p.id}`} player={p} line={l} rank={i + 1} tone={tone} />
+            : <PlayerAuraCard key={`${tab}-${p.id}`} player={p} line={l} rank={i + 1} tone={tone} index={i} />)}
         </ul>
         {!list.length ? <p className="p-3 text-sm text-text-mid">No player data for this community yet.</p> : null}
       </GlassPanel>

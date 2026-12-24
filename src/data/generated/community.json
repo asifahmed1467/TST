@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-23T18:56:50.425Z",
+  "updatedAt": "2026-12-24T05:47:55.847Z",
   "cobeg": {
     "source": "https://cobegbd.com/club/1145/",
     "club": {
       "name": "The Scouts Of Titans",
-      "rank": 51,
-      "matches": 4401,
-      "wins": 1963,
-      "draws": 669,
-      "losses": 1769,
-      "gf": 8895,
-      "ga": 8409,
-      "cleanSheets": 870
+      "rank": 50,
+      "matches": 4413,
+      "wins": 1969,
+      "draws": 671,
+      "losses": 1773,
+      "gf": 8927,
+      "ga": 8436,
+      "cleanSheets": 871
     },
     "players": {
       "asif": {
@@ -23,19 +23,19 @@
         "contributionPct": 4.4
       },
       "mumtahinul-islam": {
-        "played": 251,
+        "played": 252,
         "wins": 152,
         "draws": 37,
-        "losses": 62,
+        "losses": 63,
         "goals": 599,
         "contributionPct": 6.7
       },
       "sayeed-al-masum": {
-        "played": 85,
+        "played": 86,
         "wins": 21,
-        "draws": 15,
+        "draws": 16,
         "losses": 49,
-        "goals": 146,
+        "goals": 147,
         "contributionPct": 1.6
       },
       "raisul-islam-sakib": {
@@ -44,7 +44,7 @@
         "draws": 3,
         "losses": 14,
         "goals": 49,
-        "contributionPct": 0.6
+        "contributionPct": 0.5
       },
       "mohammed-raihan": {
         "played": 10,
@@ -55,11 +55,11 @@
         "contributionPct": 0.1
       },
       "jobaer-alam": {
-        "played": 189,
-        "wins": 76,
+        "played": 190,
+        "wins": 77,
         "draws": 35,
         "losses": 78,
-        "goals": 417,
+        "goals": 421,
         "contributionPct": 4.7
       },
       "shariful-islam": {
@@ -71,11 +71,11 @@
         "contributionPct": 0.9
       },
       "razzake-shah-rifat": {
-        "played": 384,
-        "wins": 190,
+        "played": 385,
+        "wins": 191,
         "draws": 50,
         "losses": 144,
-        "goals": 910,
+        "goals": 913,
         "contributionPct": 10.2
       },
       "sabab": {
@@ -87,11 +87,11 @@
         "contributionPct": 1.5
       },
       "abdullah-al-foysal": {
-        "played": 277,
-        "wins": 152,
+        "played": 278,
+        "wins": 153,
         "draws": 46,
         "losses": 79,
-        "goals": 587,
+        "goals": 592,
         "contributionPct": 6.6
       },
       "naimur-rashid-rafi": {
@@ -143,11 +143,11 @@
         "contributionPct": 0.7
       },
       "loknath-sarkar-sajol": {
-        "played": 374,
+        "played": 375,
         "wins": 188,
         "draws": 56,
-        "losses": 130,
-        "goals": 808,
+        "losses": 131,
+        "goals": 810,
         "contributionPct": 9.1
       },
       "fahim-mahmud-prince": {
@@ -156,7 +156,7 @@
         "draws": 32,
         "losses": 71,
         "goals": 494,
-        "contributionPct": 5.6
+        "contributionPct": 5.5
       },
       "tamim-talha-saad": {
         "played": 8,
@@ -175,11 +175,11 @@
         "contributionPct": 0.1
       },
       "affan-raiyan-siddiqui": {
-        "played": 42,
+        "played": 43,
         "wins": 21,
         "draws": 7,
-        "losses": 14,
-        "goals": 132,
+        "losses": 15,
+        "goals": 136,
         "contributionPct": 1.5
       },
       "kabir-ahamed-sajib": {
@@ -191,19 +191,19 @@
         "contributionPct": 2.9
       },
       "bijoy-ghosh-roy": {
-        "played": 99,
-        "wins": 40,
+        "played": 100,
+        "wins": 41,
         "draws": 16,
         "losses": 43,
-        "goals": 195,
+        "goals": 196,
         "contributionPct": 2.2
       },
       "nayeem-ahmed": {
-        "played": 22,
-        "wins": 11,
+        "played": 23,
+        "wins": 12,
         "draws": 4,
         "losses": 7,
-        "goals": 58,
+        "goals": 61,
         "contributionPct": 0.7
       },
       "injamul-haque": {
@@ -215,11 +215,11 @@
         "contributionPct": 1.9
       },
       "fahim-ahmed-burhan": {
-        "played": 53,
+        "played": 54,
         "wins": 32,
-        "draws": 6,
+        "draws": 7,
         "losses": 15,
-        "goals": 155,
+        "goals": 156,
         "contributionPct": 1.7
       },
       "ankon-peter-gomes": {
@@ -247,11 +247,11 @@
         "contributionPct": 1.9
       },
       "emtiaz-ahmed": {
-        "played": 13,
+        "played": 14,
         "wins": 2,
         "draws": 4,
-        "losses": 7,
-        "goals": 17,
+        "losses": 8,
+        "goals": 19,
         "contributionPct": 0.2
       },
       "turjo-chowdhury": {
@@ -268,7 +268,7 @@
         "draws": 17,
         "losses": 42,
         "goals": 129,
-        "contributionPct": 1.5
+        "contributionPct": 1.4
       },
       "aklas-hosen": {
         "played": 100,
@@ -311,11 +311,11 @@
         "contributionPct": 2
       },
       "ashikul-haque-ashike": {
-        "played": 76,
-        "wins": 36,
+        "played": 77,
+        "wins": 37,
         "draws": 9,
         "losses": 31,
-        "goals": 138,
+        "goals": 144,
         "contributionPct": 1.6
       },
       "mohammad-alauddin": {
@@ -456,7 +456,7 @@
       },
       "ankon-peter-gomes": {
         "profileId": 15439,
-        "rank": 8067,
+        "rank": 8068,
         "m": 0,
         "w": 0,
         "d": 0,
@@ -694,7 +694,7 @@
       },
       "md-faisal-rb": {
         "profileId": 9254,
-        "rank": 14202,
+        "rank": 14203,
         "m": 4,
         "w": 0,
         "d": 1,

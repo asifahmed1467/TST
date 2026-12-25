@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-24T18:39:15.642Z",
+  "updatedAt": "2026-12-25T05:39:05.921Z",
   "cobeg": {
     "source": "https://cobegbd.com/club/1145/",
     "club": {
       "name": "The Scouts Of Titans",
-      "rank": 50,
-      "matches": 4413,
-      "wins": 1969,
-      "draws": 671,
-      "losses": 1773,
-      "gf": 8927,
-      "ga": 8436,
+      "rank": 48,
+      "matches": 4425,
+      "wins": 1975,
+      "draws": 672,
+      "losses": 1778,
+      "gf": 8954,
+      "ga": 8464,
       "cleanSheets": 871
     },
     "players": {
@@ -20,7 +20,7 @@
         "draws": 29,
         "losses": 57,
         "goals": 389,
-        "contributionPct": 4.4
+        "contributionPct": 4.3
       },
       "mumtahinul-islam": {
         "played": 252,
@@ -31,12 +31,12 @@
         "contributionPct": 6.7
       },
       "sayeed-al-masum": {
-        "played": 86,
+        "played": 87,
         "wins": 21,
         "draws": 16,
-        "losses": 49,
-        "goals": 147,
-        "contributionPct": 1.6
+        "losses": 50,
+        "goals": 148,
+        "contributionPct": 1.7
       },
       "raisul-islam-sakib": {
         "played": 24,
@@ -55,11 +55,11 @@
         "contributionPct": 0.1
       },
       "jobaer-alam": {
-        "played": 190,
+        "played": 191,
         "wins": 77,
         "draws": 35,
-        "losses": 78,
-        "goals": 421,
+        "losses": 79,
+        "goals": 422,
         "contributionPct": 4.7
       },
       "shariful-islam": {
@@ -71,11 +71,11 @@
         "contributionPct": 0.9
       },
       "razzake-shah-rifat": {
-        "played": 385,
+        "played": 386,
         "wins": 191,
         "draws": 50,
-        "losses": 144,
-        "goals": 913,
+        "losses": 145,
+        "goals": 917,
         "contributionPct": 10.2
       },
       "sabab": {
@@ -87,11 +87,11 @@
         "contributionPct": 1.5
       },
       "abdullah-al-foysal": {
-        "played": 278,
-        "wins": 153,
+        "played": 279,
+        "wins": 154,
         "draws": 46,
         "losses": 79,
-        "goals": 592,
+        "goals": 594,
         "contributionPct": 6.6
       },
       "naimur-rashid-rafi": {
@@ -119,11 +119,11 @@
         "contributionPct": 3.1
       },
       "opu-barman": {
-        "played": 282,
+        "played": 283,
         "wins": 140,
         "draws": 56,
-        "losses": 86,
-        "goals": 653,
+        "losses": 87,
+        "goals": 655,
         "contributionPct": 7.3
       },
       "mahin-rahman": {
@@ -143,11 +143,11 @@
         "contributionPct": 0.7
       },
       "loknath-sarkar-sajol": {
-        "played": 375,
-        "wins": 188,
+        "played": 376,
+        "wins": 189,
         "draws": 56,
         "losses": 131,
-        "goals": 810,
+        "goals": 814,
         "contributionPct": 9.1
       },
       "fahim-mahmud-prince": {
@@ -167,19 +167,19 @@
         "contributionPct": 0.1
       },
       "ifthakharul-islam-shajan": {
-        "played": 8,
-        "wins": 2,
+        "played": 9,
+        "wins": 3,
         "draws": 0,
         "losses": 6,
-        "goals": 7,
+        "goals": 9,
         "contributionPct": 0.1
       },
       "affan-raiyan-siddiqui": {
-        "played": 43,
-        "wins": 21,
+        "played": 44,
+        "wins": 22,
         "draws": 7,
         "losses": 15,
-        "goals": 136,
+        "goals": 138,
         "contributionPct": 1.5
       },
       "kabir-ahamed-sajib": {
@@ -199,11 +199,11 @@
         "contributionPct": 2.2
       },
       "nayeem-ahmed": {
-        "played": 23,
-        "wins": 12,
+        "played": 24,
+        "wins": 13,
         "draws": 4,
         "losses": 7,
-        "goals": 61,
+        "goals": 64,
         "contributionPct": 0.7
       },
       "injamul-haque": {
@@ -215,12 +215,12 @@
         "contributionPct": 1.9
       },
       "fahim-ahmed-burhan": {
-        "played": 54,
+        "played": 55,
         "wins": 32,
-        "draws": 7,
+        "draws": 8,
         "losses": 15,
-        "goals": 156,
-        "contributionPct": 1.7
+        "goals": 158,
+        "contributionPct": 1.8
       },
       "ankon-peter-gomes": {
         "played": 82,
@@ -247,12 +247,12 @@
         "contributionPct": 1.9
       },
       "emtiaz-ahmed": {
-        "played": 14,
-        "wins": 2,
+        "played": 15,
+        "wins": 3,
         "draws": 4,
         "losses": 8,
-        "goals": 19,
-        "contributionPct": 0.2
+        "goals": 23,
+        "contributionPct": 0.3
       },
       "turjo-chowdhury": {
         "played": 43,
@@ -311,10 +311,10 @@
         "contributionPct": 2
       },
       "ashikul-haque-ashike": {
-        "played": 77,
+        "played": 78,
         "wins": 37,
         "draws": 9,
-        "losses": 31,
+        "losses": 32,
         "goals": 144,
         "contributionPct": 1.6
       },
@@ -414,7 +414,7 @@
       },
       "affan-raiyan-siddiqui": {
         "profileId": 14770,
-        "rank": 4013,
+        "rank": 4015,
         "m": 8,
         "w": 3,
         "d": 0,
@@ -428,7 +428,7 @@
       },
       "bijoy-ghosh-roy": {
         "profileId": 11235,
-        "rank": 1287,
+        "rank": 1288,
         "m": 26,
         "w": 10,
         "d": 6,
@@ -456,7 +456,7 @@
       },
       "ankon-peter-gomes": {
         "profileId": 15439,
-        "rank": 8075,
+        "rank": 8079,
         "m": 0,
         "w": 0,
         "d": 0,
@@ -540,7 +540,7 @@
       },
       "jobaer-alam": {
         "profileId": 1644,
-        "rank": 694,
+        "rank": 695,
         "m": 45,
         "w": 19,
         "d": 7,
@@ -554,7 +554,7 @@
       },
       "shariful-islam": {
         "profileId": 14257,
-        "rank": 4377,
+        "rank": 4380,
         "m": 9,
         "w": 1,
         "d": 3,
@@ -652,7 +652,7 @@
       },
       "sabab": {
         "profileId": 13640,
-        "rank": 1660,
+        "rank": 1659,
         "m": 12,
         "w": 6,
         "d": 4,
@@ -694,7 +694,7 @@
       },
       "md-faisal-rb": {
         "profileId": 9254,
-        "rank": 14205,
+        "rank": 14209,
         "m": 4,
         "w": 0,
         "d": 1,
@@ -722,7 +722,7 @@
       },
       "naimur-rashid-rafi": {
         "profileId": 13519,
-        "rank": 4111,
+        "rank": 4114,
         "m": 4,
         "w": 2,
         "d": 0,

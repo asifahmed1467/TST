@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-26T05:34:08.994Z",
+  "updatedAt": "2026-12-26T17:38:26.532Z",
   "cobeg": {
     "source": "https://cobegbd.com/club/1145/",
     "club": {
       "name": "The Scouts Of Titans",
-      "rank": 48,
+      "rank": 49,
       "matches": 4413,
       "wins": 1969,
       "draws": 670,
@@ -386,7 +386,7 @@
       },
       "fahim-mahmud-prince": {
         "profileId": 2503,
-        "rank": 447,
+        "rank": 446,
         "m": 54,
         "w": 26,
         "d": 5,
@@ -400,7 +400,7 @@
       },
       "tamim-talha-saad": {
         "profileId": 15150,
-        "rank": 7066,
+        "rank": 7065,
         "m": 0,
         "w": 0,
         "d": 0,
@@ -442,7 +442,7 @@
       },
       "fahim-ahmed-burhan": {
         "profileId": 12982,
-        "rank": 2507,
+        "rank": 2511,
         "m": 12,
         "w": 6,
         "d": 0,
@@ -456,7 +456,7 @@
       },
       "ankon-peter-gomes": {
         "profileId": 15439,
-        "rank": 8087,
+        "rank": 8085,
         "m": 0,
         "w": 0,
         "d": 0,
@@ -470,7 +470,7 @@
       },
       "dip-sen-pranto": {
         "profileId": 15193,
-        "rank": 1799,
+        "rank": 1800,
         "m": 10,
         "w": 5,
         "d": 4,
@@ -498,7 +498,7 @@
       },
       "ashikul-haque-ashike": {
         "profileId": 9670,
-        "rank": 1708,
+        "rank": 1709,
         "m": 15,
         "w": 7,
         "d": 3,
@@ -526,7 +526,7 @@
       },
       "sayeed-al-masum": {
         "profileId": 14502,
-        "rank": 3338,
+        "rank": 3340,
         "m": 7,
         "w": 3,
         "d": 1,
@@ -596,7 +596,7 @@
       },
       "mahin-rahman": {
         "profileId": 4952,
-        "rank": 709,
+        "rank": 708,
         "m": 30,
         "w": 17,
         "d": 4,
@@ -610,7 +610,7 @@
       },
       "injamul-haque": {
         "profileId": 1053,
-        "rank": 1876,
+        "rank": 1877,
         "m": 27,
         "w": 7,
         "d": 6,
@@ -624,7 +624,7 @@
       },
       "emtiaz-ahmed": {
         "profileId": 1616,
-        "rank": 1794,
+        "rank": 1795,
         "m": 33,
         "w": 10,
         "d": 4,
@@ -638,7 +638,7 @@
       },
       "sayeem-ahammed": {
         "profileId": 1653,
-        "rank": 1587,
+        "rank": 1588,
         "m": 22,
         "w": 10,
         "d": 1,
@@ -652,7 +652,7 @@
       },
       "sabab": {
         "profileId": 13640,
-        "rank": 1661,
+        "rank": 1662,
         "m": 12,
         "w": 6,
         "d": 4,
@@ -666,7 +666,7 @@
       },
       "kabir-ahamed-sajib": {
         "profileId": 2509,
-        "rank": 476,
+        "rank": 477,
         "m": 50,
         "w": 21,
         "d": 12,
@@ -680,7 +680,7 @@
       },
       "asif": {
         "profileId": 3303,
-        "rank": 329,
+        "rank": 330,
         "m": 51,
         "w": 28,
         "d": 6,
@@ -694,7 +694,7 @@
       },
       "md-faisal-rb": {
         "profileId": 9254,
-        "rank": 14213,
+        "rank": 14217,
         "m": 4,
         "w": 0,
         "d": 1,

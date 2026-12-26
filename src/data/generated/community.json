@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T18:40:03.525Z",
+  "updatedAt": "2026-12-26T05:34:08.994Z",
   "cobeg": {
     "source": "https://cobegbd.com/club/1145/",
     "club": {
@@ -358,21 +358,21 @@
       "id": 165,
       "name": "The Scouts Of Titans",
       "district": "Naogaon",
-      "matches": 101,
-      "wins": 63,
+      "matches": 102,
+      "wins": 64,
       "draws": 13,
       "losses": 25,
       "motm": 34,
-      "gf": 1802,
+      "gf": 1823,
       "ga": 1210,
-      "gd": 592,
+      "gd": 613,
       "yellow": 5,
       "red": 1
     },
     "players": {
       "raisul-islam-sakib": {
         "profileId": 15252,
-        "rank": 5257,
+        "rank": 5260,
         "m": 6,
         "w": 1,
         "d": 1,
@@ -400,7 +400,7 @@
       },
       "tamim-talha-saad": {
         "profileId": 15150,
-        "rank": 7062,
+        "rank": 7066,
         "m": 0,
         "w": 0,
         "d": 0,
@@ -414,7 +414,7 @@
       },
       "affan-raiyan-siddiqui": {
         "profileId": 14770,
-        "rank": 4015,
+        "rank": 4018,
         "m": 8,
         "w": 3,
         "d": 0,
@@ -428,7 +428,7 @@
       },
       "bijoy-ghosh-roy": {
         "profileId": 11235,
-        "rank": 1288,
+        "rank": 1289,
         "m": 26,
         "w": 10,
         "d": 6,
@@ -442,7 +442,7 @@
       },
       "fahim-ahmed-burhan": {
         "profileId": 12982,
-        "rank": 2505,
+        "rank": 2507,
         "m": 12,
         "w": 6,
         "d": 0,
@@ -456,7 +456,7 @@
       },
       "ankon-peter-gomes": {
         "profileId": 15439,
-        "rank": 8083,
+        "rank": 8087,
         "m": 0,
         "w": 0,
         "d": 0,
@@ -470,7 +470,7 @@
       },
       "dip-sen-pranto": {
         "profileId": 15193,
-        "rank": 1798,
+        "rank": 1799,
         "m": 10,
         "w": 5,
         "d": 4,
@@ -498,7 +498,7 @@
       },
       "ashikul-haque-ashike": {
         "profileId": 9670,
-        "rank": 1706,
+        "rank": 1708,
         "m": 15,
         "w": 7,
         "d": 3,
@@ -526,7 +526,7 @@
       },
       "sayeed-al-masum": {
         "profileId": 14502,
-        "rank": 3339,
+        "rank": 3338,
         "m": 7,
         "w": 3,
         "d": 1,
@@ -554,7 +554,7 @@
       },
       "shariful-islam": {
         "profileId": 14257,
-        "rank": 4380,
+        "rank": 4383,
         "m": 9,
         "w": 1,
         "d": 3,
@@ -610,7 +610,7 @@
       },
       "injamul-haque": {
         "profileId": 1053,
-        "rank": 1874,
+        "rank": 1876,
         "m": 27,
         "w": 7,
         "d": 6,
@@ -624,7 +624,7 @@
       },
       "emtiaz-ahmed": {
         "profileId": 1616,
-        "rank": 1792,
+        "rank": 1794,
         "m": 33,
         "w": 10,
         "d": 4,
@@ -638,7 +638,7 @@
       },
       "sayeem-ahammed": {
         "profileId": 1653,
-        "rank": 1586,
+        "rank": 1587,
         "m": 22,
         "w": 10,
         "d": 1,
@@ -652,7 +652,7 @@
       },
       "sabab": {
         "profileId": 13640,
-        "rank": 1659,
+        "rank": 1661,
         "m": 12,
         "w": 6,
         "d": 4,
@@ -680,7 +680,7 @@
       },
       "asif": {
         "profileId": 3303,
-        "rank": 328,
+        "rank": 329,
         "m": 51,
         "w": 28,
         "d": 6,
@@ -722,7 +722,7 @@
       },
       "naimur-rashid-rafi": {
         "profileId": 13519,
-        "rank": 4114,
+        "rank": 4116,
         "m": 4,
         "w": 2,
         "d": 0,

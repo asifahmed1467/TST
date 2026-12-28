@@ -5,6 +5,7 @@
 // Gaps > 0.5 s (tab hidden, off-screen) are discarded rather than counted as slow frames.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Capacitor } from '@capacitor/core';
 
 export interface FpsStat { avg: number; min: number; frames: number; seconds: number }
 
@@ -13,7 +14,7 @@ declare global {
 }
 
 export function fpsEnabled(): boolean {
-  if (typeof location === 'undefined') return false;
+  if (typeof location === 'undefined' || Capacitor.isNativePlatform()) return false; // never in the Android app
   try { return new URLSearchParams(location.search).get('fps') === '1'; } catch { return false; }
 }
 

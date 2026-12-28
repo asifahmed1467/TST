@@ -7,6 +7,7 @@ import { GrainOverlay } from './components/layout/GrainOverlay';
 import { getReducedMotion } from './hooks/useReducedMotion';
 import { NativeBridge } from './app/NativeBridge';
 import { AuthProvider } from './app/auth/AuthContext';
+import { OfflineSync } from './app/OfflineSync';
 import { AuthGate } from './app/auth/AuthGate';
 import { BottomNav } from './components/layout/BottomNav';
 import { PageTransition } from './components/layout/PageTransition';
@@ -79,6 +80,7 @@ export default function App() {
       <Footer />
       <BottomNav />
       <NativeBridge />
+      <OfflineSync />
       <AuthGate>{null}</AuthGate>
     </MotionConfig>
     </AuthProvider>

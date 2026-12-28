@@ -6,6 +6,7 @@ import { useAuth } from '@/app/auth/AuthContext';
 import { addMatch, compressShot, deleteMatch, getRecent, removeShot, uploadShot } from '@/friendly/api';
 import { Guard, card, page } from '@/friendly/Guard';
 import { isDuplicate, resultOf } from '@/friendly/stats';
+import { enqueue, isNetworkError } from '@/friendly/offline';
 
 const field = 'h-14 w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 text-base text-white outline-none focus:border-[color:var(--aura-2)]';
 
@@ -71,6 +72,12 @@ function Form() {
       timer.current = window.setTimeout(() => nav('/friendly'), 8000);
       setWarn(false); setGf(0); setGa(0); setGoals(0); setAssists(0); setFile(null); setOppName('');
     } catch (x) {
+      if (isNetworkError(x)) {
+        enqueue(session!.user.id, entry);
+        setErr(file ? 'No internet: saved on your phone and will be sent later (without the screenshot).' : 'No internet: saved on your phone and will be sent when you are back online.');
+        setGf(0); setGa(0); setGoals(0); setAssists(0); setFile(null); setOppName(''); setBusy(false);
+        return;
+      }
       setErr(x instanceof Error ? x.message : 'Could not save. Check your internet and try again.');
     }
     setBusy(false);

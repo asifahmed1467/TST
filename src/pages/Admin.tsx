@@ -10,7 +10,7 @@ const nameOf = (slug: string | null) => (slug ? players.find((p) => p.slug === s
 const small = 'min-h-11 rounded-xl bg-white/10 px-3 text-sm font-semibold text-white disabled:opacity-40';
 
 async function load(): Promise<Profile[]> {
-  const { data, error } = await supabase!.from('profiles').select('id,email,display_name,role,player_slug').order('created_at', { ascending: false });
+  const { data, error } = await supabase!.from('profiles').select('id,email,display_name,role,player_slug,is_other').order('created_at', { ascending: false });
   if (error) throw error;
   return (data as Profile[]) ?? [];
 }
@@ -32,7 +32,7 @@ function View() {
     <main id="main" className={page}>
       <Helmet><title>Admin</title></Helmet>
       <h1 className="font-display text-4xl font-black uppercase text-text-hi">Admin</h1>
-      <p className="mt-1 text-sm text-text-mid">Approve new members and manage roles. Pending accounts are listed first.</p>
+      <p className="mt-1 text-sm text-text-mid">Manage roles. Suspended accounts are listed first. New sign-ups are members automatically.</p>
       {msg && <p role="alert" className="mt-4 rounded-2xl border border-red-400/40 bg-red-500/10 p-3 text-red-200">{msg}</p>}
       {error && <p className="mt-4 text-red-300">{error}</p>}
       <ul className="mt-5 flex flex-col gap-3">
@@ -43,7 +43,7 @@ function View() {
               <p className="break-all text-xs text-text-mid">{u.email} · {nameOf(u.player_slug)} · <b className={u.role === 'pending' ? 'text-amber-300' : 'text-emerald-300'}>{u.role}</b></p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {u.role === 'pending' && <button className={`${small} !bg-emerald-600`} onClick={() => setRole(u.id, 'member')}>Approve</button>}
+              {u.role === 'pending' && <button className={`${small} !bg-emerald-600`} onClick={() => setRole(u.id, 'member')}>Reinstate</button>}
               {u.role === 'member' && <button className={small} onClick={() => setRole(u.id, 'admin')}>Make admin</button>}
               {u.role === 'admin' && u.id !== me?.id && <button className={small} onClick={() => setRole(u.id, 'member')}>Remove admin</button>}
               {u.role === 'member' && <button className={small} onClick={() => setRole(u.id, 'pending')}>Suspend</button>}

@@ -33,11 +33,18 @@ beforeAll(async () => {
 });
 
 describe('profiles + roles RLS', () => {
-  it('signup creates a pending profile; a duplicate player is not linked twice', async () => {
+  it('signup creates a member profile (no approval step); a duplicate player is not linked twice', async () => {
     const r = await db.query<{ id: string; role: string; player_slug: string | null }>('select id, role, player_slug from public.profiles order by email');
-    expect(r.rows.map((x) => x.role)).toEqual(['admin', 'pending', 'pending']);
+    expect(r.rows.map((x) => x.role)).toEqual(['admin', 'member', 'member']);
     expect(r.rows[0].player_slug).toBe('asif');
     expect(r.rows[1].player_slug).toBeNull();
+  });
+  it('"someone else" signups have no player but are flagged, not forced to pick one', async () => {
+    const G = '00000000-0000-0000-0000-0000000000ee';
+    await db.exec(`insert into auth.users values ('${G}','g@x.com','{"other":"true","display_name":"Guest Guy"}')`);
+    const r = await db.query<{ player_slug: string | null; is_other: boolean; display_name: string }>('select player_slug, is_other, display_name from public.profiles where id=$1', [G]);
+    expect(r.rows[0]).toEqual({ player_slug: null, is_other: true, display_name: 'Guest Guy' });
+    await db.exec(`delete from auth.users where id='${G}'`);
   });
   it('a user sees only their own row', async () => {
     expect((await as(B, 'select id from public.profiles')).rows).toHaveLength(1);
@@ -60,7 +67,7 @@ describe('profiles + roles RLS', () => {
     await as(B, "select public.claim_player('sabab')");
     expect((await db.query<{ player_slug: string }>('select player_slug from public.profiles where id=$1', [B])).rows[0].player_slug).toBe('sabab');
   });
-  it('an admin can approve; the last admin cannot be demoted', async () => {
+  it('an admin can change roles; the last admin cannot be demoted', async () => {
     await as(A, "select public.set_role($1,'member')", [B]);
     expect((await db.query<{ role: string }>('select role from public.profiles where id=$1', [B])).rows[0].role).toBe('member');
     await expect(as(A, "select public.set_role($1,'member')", [A])).rejects.toThrow(/last admin/);
@@ -83,6 +90,7 @@ describe('friendly stats RLS', () => {
 
   beforeAll(async () => {
     await db.exec(`insert into auth.users values ('${D}','d@x.com','{"player_slug":"rafi"}')`);
+    await db.exec(`update public.profiles set role='pending' where id='${D}'`); // a suspended account
   });
 
   it('a member can add stats for their own player', async () => {
@@ -95,7 +103,7 @@ describe('friendly stats RLS', () => {
   it('a member cannot add stats in somebody else\'s name', async () => {
     await expect(as(B, ins(A, 'sabab'))).rejects.toThrow();
   });
-  it('a pending account can neither add nor read', async () => {
+  it('a suspended (pending) account can neither add nor read', async () => {
     await expect(as(D, ins(D, 'rafi'))).rejects.toThrow();
     expect((await as(D, 'select * from public.friendly_matches')).rows).toHaveLength(0);
   });

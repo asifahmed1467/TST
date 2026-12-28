@@ -5,7 +5,7 @@ _Last updated: 28 December 2026. Operator: Asif Ahmed, on behalf of the club The
 TST Hub is the club app for The Scout of Titans, an eFootball club. This page explains what the app keeps and why.
 
 ## What we collect
-- **Account:** your email address, a password (stored only as a hash by our login provider, Supabase; we never see it), the name you enter, the roster player you chose, and your role (pending, member or admin).
+- **Account:** your email address, a password (stored only as a hash by our login provider, Supabase; we never see it), the name you enter, the roster player you chose, and your role (member, admin, or pending if an admin suspended the account).
 - **Friendly match stats you add** (from the stats feature, when enabled): scores, opponent, date and an optional screenshot.
 - **On your phone:** a login session, kept encrypted with a key held in the Android Keystore, and your app settings (music, graphics, reduced motion).
 

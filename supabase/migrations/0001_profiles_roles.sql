@@ -1,12 +1,15 @@
 -- TST Hub, migration 0001: profiles, roles, player linking, delete-account.
+-- New accounts are members as soon as the emailed code is confirmed (no admin approval).
+-- An admin can still suspend someone by setting their role to 'pending'.
 -- Run once in the Supabase SQL editor (or `supabase db push`).
 
 create table if not exists public.profiles (
   id          uuid primary key references auth.users(id) on delete cascade,
   email       text not null,
   display_name text,
-  role        text not null default 'pending' check (role in ('pending','member','admin')),
+  role        text not null default 'member' check (role in ('pending','member','admin')),
   player_slug text unique,               -- one roster player <-> one account
+  is_other    boolean not null default false, -- signed up as "someone else" (not a roster player)
   created_at  timestamptz not null default now()
 );
 
@@ -47,8 +50,8 @@ language plpgsql security definer set search_path = public as $$
 declare slug text := nullif(new.raw_user_meta_data->>'player_slug','');
 begin
   begin
-    insert into public.profiles (id, email, display_name, player_slug)
-    values (new.id, new.email, nullif(new.raw_user_meta_data->>'display_name',''), slug);
+    insert into public.profiles (id, email, display_name, player_slug, is_other)
+    values (new.id, new.email, nullif(new.raw_user_meta_data->>'display_name',''), slug, coalesce((new.raw_user_meta_data->>'other') = 'true', false));
   exception when unique_violation then
     insert into public.profiles (id, email, display_name)
     values (new.id, new.email, nullif(new.raw_user_meta_data->>'display_name',''));

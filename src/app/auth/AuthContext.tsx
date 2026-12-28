@@ -21,7 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async (s: Session | null) => {
     if (!supabase || !s) { setProfile(null); return; }
     const key = `tst.profile.${s.user.id}`;
-    const { data, error } = await supabase.from('profiles').select('id,email,display_name,role,player_slug').eq('id', s.user.id).maybeSingle();
+    const { data, error } = await supabase.from('profiles').select('id,email,display_name,role,player_slug,is_other').eq('id', s.user.id).maybeSingle();
     if (error) { // offline: fall back to the last profile this phone saw (the server still enforces every permission)
       try { const raw = localStorage.getItem(key); if (raw) setProfile(JSON.parse(raw) as Profile); } catch { /* none saved */ }
       return;

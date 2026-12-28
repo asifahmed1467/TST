@@ -25,7 +25,7 @@ describe('secrets and release safety', () => {
   it('the only Supabase env vars the client reads are the URL and anon key', () => {
     const used = new Set<string>();
     for (const f of walk('src')) for (const m of readFileSync(f, 'utf8').matchAll(/import\.meta\.env\.(VITE_[A-Z_]+)/g)) used.add(m[1]);
-    expect([...used].sort()).toEqual(['VITE_SUPABASE_ANON_KEY', 'VITE_SUPABASE_URL']);
+    expect([...used].sort()).toEqual(['VITE_MOCK_BACKEND', 'VITE_SUPABASE_ANON_KEY', 'VITE_SUPABASE_URL']);
   });
   it('the Android manifest disables backup and cleartext traffic and is not debuggable', () => {
     const m = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
@@ -53,6 +53,18 @@ describe('secrets and release safety', () => {
       });
     });
     expect(bad).toEqual([]);
+  });
+});
+
+describe('the test-only fake backend', () => {
+  it('is never switched on by a committed env file', () => {
+    const bad = tracked().filter((f) => /^\.env/.test(f)).filter((f) => /VITE_MOCK_BACKEND\s*=\s*1/.test(readFileSync(f, 'utf8')));
+    expect(bad).toEqual([]);
+  });
+  it('is absent from the built bundle (a release build must not contain it)', () => {
+    if (!existsSync('dist/assets')) return;
+    const has = walk('dist/assets').filter((f) => f.endsWith('.js') && readFileSync(f, 'utf8').includes('MOCK_BACKEND_MARKER'));
+    expect(has).toEqual([]);
   });
 });
 

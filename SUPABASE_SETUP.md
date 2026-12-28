@@ -17,10 +17,17 @@
    **Do NOT use the `service_role` / secret key anywhere in this project.**
 7. In the project folder, create `.env.local` (copy `.env.example`) and paste the two values. Keep any existing lines.
 8. Rebuild: `npm run build && npx cap sync android`, then build the APK.
-9. **Make yourself the first admin:** open the app, sign up, type the emailed code. You will see "Waiting for approval". Then in the SQL Editor run `supabase/first_admin.sql` (put your email in it). Tap **Check again** in the app.
+9. **Make yourself the first admin:** open the app, sign up and type the emailed code. You get in right away as a member (there is no approval step). Then in the SQL Editor run `supabase/first_admin.sql` (put your email in it) and reopen the app: you now see Admin under More.
 
 ## Email limits (important)
 Supabase's built-in email sender allows only a few emails per hour and is meant for testing. For the real club, set a **custom SMTP** server (Authentication → SMTP Settings), e.g. Resend, Brevo or Gmail app password. Otherwise sign-up codes will stop arriving when several members join.
 
 ## Tests
 `npm test` runs `tests/db/rls.test.ts`, which executes the migration on an in-memory Postgres and checks the permissions (no one can make themselves admin, users see only their own row, one player per account, delete-account works).
+
+## Forgot password
+The app's "Forgot password?" sends a 6-digit code too. Edit **Authentication → Email Templates → Reset password** and use the same body style:
+```html
+<h2>Your TST Hub password code</h2>
+<p>Enter this code in the app: <strong>{{ .Token }}</strong></p>
+```

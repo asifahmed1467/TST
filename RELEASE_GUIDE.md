@@ -37,7 +37,7 @@ Result in `store\signed\`: `TST-Hub-1.0.0.apk` (install directly / share) and `T
 ## 4. Test the signed APK on a real phone
 Copy the APK to the phone and install it (allow "install unknown apps"), or `adb install store\signed\TST-Hub-1.0.0.apk`. Check:
 1. Splash then login. Sign up with a real email, type the 6-digit code.
-2. "Waiting for approval" shows. Make yourself admin with `supabase/first_admin.sql`, tap **Check again**.
+2. You are in right away as a member. Make yourself admin with `supabase/first_admin.sql` and reopen the app.
 3. Add a friendly match, see it in Friendly, undo works, an Internal match shows for both players.
 4. Airplane mode: add a match, see the "Offline" strip, turn internet on: it is sent.
 5. Back button: closes menus, goes back, double-press on Home exits.

@@ -8,6 +8,7 @@ import { ClubWordmark } from '@/components/ui/ClubWordmark';
 import { SoundToggle } from '@/components/ui/SoundToggle';
 import { MobileMenu } from './MobileMenu';
 import { AccountButton } from './AccountButton';
+import { appMode } from '@/app/mode';
 import { NAV_LINKS } from './navLinks';
 
 export function Navbar() {
@@ -92,7 +93,7 @@ export function Navbar() {
 
           <div className="flex items-center gap-2">
             <SoundToggle />
-            <AccountButton />
+            {!appMode && <AccountButton />}
             <Link ref={joinRef} to="/join" className="btn-primary hidden !min-h-11 !min-w-11 !px-5 lg:inline-flex">
               Join
             </Link>

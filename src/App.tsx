@@ -84,7 +84,8 @@ export default function App() {
   useQualityTier();
   useWebGLCheck();
   usePlayerEditsStore((s) => s.version); // re-render (not remount) when admin edits arrive
-  useEffect(() => { void useAuthStore.getState().refresh(); void usePlayerEditsStore.getState().load(); }, []);
+  // The website's own login and edits live on the Vercel API; the app uses Supabase instead.
+  useEffect(() => { if (!appMode) { void useAuthStore.getState().refresh(); void usePlayerEditsStore.getState().load(); } }, []);
 
   return (
     <AuthProvider>

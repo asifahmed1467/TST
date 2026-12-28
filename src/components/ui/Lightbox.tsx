@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { MemoryPhoto } from '@/memories/photos';
 
@@ -9,22 +9,31 @@ export function Lightbox({ photos, index, onClose, onChange }: Props) {
   const open = index !== null;
   const go = useCallback((d: number) => { if (index !== null) onChange((index + d + photos.length) % photos.length); }, [index, photos.length, onChange]);
 
+  // The latest handlers live in refs so the effect below only runs when the viewer opens or closes.
+  // (Before, every photo change re-ran it, which called history.back() and closed the viewer.)
+  const goRef = useRef(go);
+  const closeRef = useRef(onClose);
+  goRef.current = go;
+  closeRef.current = onClose;
+
   useEffect(() => {
     if (!open) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
-    const pop = () => onClose();
+    document.documentElement.classList.add('overlay-open');
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); if (e.key === 'ArrowRight') goRef.current(1); if (e.key === 'ArrowLeft') goRef.current(-1); };
+    const pop = () => closeRef.current();
     history.pushState({ lightbox: true }, '');
     window.addEventListener('popstate', pop);
     document.addEventListener('keydown', key);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
+      document.documentElement.classList.remove('overlay-open');
       window.removeEventListener('popstate', pop);
       document.removeEventListener('keydown', key);
       document.body.style.overflow = prev;
       if (history.state?.lightbox) history.back();
     };
-  }, [open, go, onClose]);
+  }, [open]);
 
   const p = index !== null ? photos[index] : null;
   return (

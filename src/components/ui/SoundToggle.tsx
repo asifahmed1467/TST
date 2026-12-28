@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { VolumeX } from 'lucide-react';
-import { useAuraInteraction } from '@/motion';
 import { useAppStore } from '@/store/useAppStore';
 
 const BARS = [0.6, 1, 0.75, 0.9];
@@ -10,7 +9,6 @@ export function SoundToggle({ className = '' }: { className?: string }) {
   const audioOn = useAppStore((s) => s.audioOn);
   const toggle = useAppStore((s) => s.toggleAudio);
   const ref = useRef<HTMLButtonElement>(null);
-  useAuraInteraction(ref);
   return (
     <button
       ref={ref}
@@ -18,7 +16,7 @@ export function SoundToggle({ className = '' }: { className?: string }) {
       onClick={toggle}
       aria-pressed={audioOn}
       aria-label={audioOn ? 'Sound on, click to mute' : 'Sound off, click to enable'}
-      className={`relative grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-glass text-text-hi transition-colors hover:border-[color:var(--aura-2)] ${className}`}
+      className={`relative grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-glass text-text-hi transition-colors hover:border-[color:var(--aura-2)] ${className} press-btn`}
     >
       {audioOn ? (
         <span aria-hidden className="flex h-4 items-end gap-[3px]">

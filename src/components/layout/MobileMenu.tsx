@@ -43,11 +43,13 @@ export function MobileMenu({ open, onClose }: Props) {
       }
     };
     document.addEventListener('keydown', onKey);
+    document.documentElement.classList.add('overlay-open');
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener('keydown', onKey);
+      document.documentElement.classList.remove('overlay-open');
       document.body.style.overflow = prev;
       const el = opener.current;
       if (!followed.current && el && el.isConnected) el.focus();

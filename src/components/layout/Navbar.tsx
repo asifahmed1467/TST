@@ -17,9 +17,7 @@ export function Navbar() {
   const { pathname } = useLocation();
   const close = useCallback(() => setOpen(false), []);
   const joinRef = useRef<HTMLAnchorElement>(null);
-  const burgerRef = useRef<HTMLButtonElement>(null);
   useAuraInteraction(joinRef);
-  useAuraInteraction(burgerRef, { idle: false });
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -46,7 +44,7 @@ export function Navbar() {
       >
         <div
           className={`nav-shell mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border px-3 pl-4 transition-colors md:px-4 ${
-            scrolled || open ? 'glass glass--blur border-white/10' : 'border-transparent'
+            scrolled ? 'glass glass--blur border-white/10' : open ? 'border-white/10 bg-[#0b0716]' : 'border-transparent'
           }`}
           style={{ width: "calc(100% - 1.5rem)" }}
         >
@@ -93,9 +91,8 @@ export function Navbar() {
               Join
             </Link>
             <button
-              ref={burgerRef}
               type="button"
-              className="relative grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-glass md:hidden"
+              className="burger-btn relative grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-glass md:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}

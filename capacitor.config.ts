@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'TST Hub',
   webDir: 'dist',
   backgroundColor: '#000000',
-  android: { allowMixedContent: false },
+  android: { allowMixedContent: false, adjustMarginsForEdgeToEdge: 'force' },
   plugins: {
     SplashScreen: { launchShowDuration: 0, backgroundColor: '#000000', showSpinner: false },
     StatusBar: { style: 'DARK', backgroundColor: '#00000000', overlaysWebView: true },

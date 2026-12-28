@@ -105,3 +105,10 @@
 .nav-line{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;transform-origin:left;
   background:linear-gradient(90deg,#7c3aed,#06b6d4,#d946ef,#facc15);box-shadow:0 0 14px #7c3aed;animation:nav-line .55s ease-out forwards}
 @media (prefers-reduced-motion:reduce){.route-in{animation:none}.nav-line{display:none}}
+
+/* App shell: room for the phone bottom bar; slow Ken Burns drift on memory photos */
+@media (max-width:767px){ body{padding-bottom:calc(4.5rem + env(safe-area-inset-bottom))} }
+@keyframes mem-drift{0%,100%{transform:scale(1.04) translate3d(0,0,0)}50%{transform:scale(1.14) translate3d(-2%,-1.5%,0)}}
+.mem-img{animation:mem-drift 16s ease-in-out infinite;will-change:transform}
+.mem-strip::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){.mem-img{animation:none}}

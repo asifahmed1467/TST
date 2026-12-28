@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { GrainOverlay } from './components/layout/GrainOverlay';
+import { BottomNav } from './components/layout/BottomNav';
 import { PageTransition } from './components/layout/PageTransition';
 import { CustomCursor } from './components/ui/CustomCursor';
 import { Loader } from './components/sections/Loader';
@@ -18,6 +19,7 @@ const PlayerProfile = lazy(() => import('./pages/PlayerProfile'));
 const Tactics = lazy(() => import('./pages/Tactics'));
 const Trophies = lazy(() => import('./pages/Trophies'));
 const ClubStats = lazy(() => import('./pages/ClubStats'));
+const Memories = lazy(() => import('./pages/Memories'));
 const Join = lazy(() => import('./pages/Join'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -50,6 +52,7 @@ export default function App() {
             <Route path="/tactics" element={<Tactics />} />
             <Route path="/trophies" element={<Trophies />} />
             <Route path="/club" element={<ClubStats />} />
+            <Route path="/memories" element={<Memories />} />
             <Route path="/join" element={<Join />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
@@ -57,6 +60,7 @@ export default function App() {
         </div>
       </Suspense>
       <Footer />
+      <BottomNav />
     </MotionConfig>
   );
 }

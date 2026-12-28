@@ -11,7 +11,7 @@ export function MusicPrompt() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-0 bottom-6 z-[90] flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-24 z-[90] md:bottom-6 flex justify-center px-4"
     >
       <p
         className="flex items-center gap-2 rounded-full border border-white/15 bg-void-2/90 px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-text-hi backdrop-blur"

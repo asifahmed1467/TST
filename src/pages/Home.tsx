@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { AuraMarquee } from '@/motion/cinema/AuraMarquee';
 import { AuraSky } from '@/motion/cinema/AuraSky';
 import { club } from '@/config/club.config';
+import { Memories } from '@/components/sections/Memories';
 import { ClubRecord } from '@/components/sections/ClubRecord';
 import { Hero } from '@/components/sections/Hero';
 import { JoinCTA } from '@/components/sections/JoinCTA';
@@ -36,6 +37,7 @@ export default function Home() {
       <TacticsTeaser />
       <TrophyTeaser />
       <ClubRecord />
+      <Memories />
       <RecentResults />
       <JoinCTA />
     </main>

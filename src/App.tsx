@@ -27,6 +27,9 @@ const Memories = lazy(() => import('./pages/Memories'));
 const Settings = lazy(() => import('./pages/Settings'));
 const DeleteAccount = lazy(() => import('./pages/DeleteAccount'));
 const Privacy = lazy(() => import('./pages/Privacy'));
+const AddStats = lazy(() => import('./pages/AddStats'));
+const Friendly = lazy(() => import('./pages/Friendly'));
+const Admin = lazy(() => import('./pages/Admin'));
 const Join = lazy(() => import('./pages/Join'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -64,6 +67,9 @@ export default function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/delete-account" element={<DeleteAccount />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/add-stats" element={<AddStats />} />
+            <Route path="/friendly" element={<Friendly />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="/join" element={<Join />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

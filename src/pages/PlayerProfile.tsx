@@ -1,4 +1,5 @@
 // /player/:slug (§5.2). Everything from selectors; unknown slug -> themed NotFound.
+import { RecordTabs } from '@/friendly/ProfileTabs';
 import { useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, Facebook } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
@@ -302,7 +303,7 @@ export default function PlayerProfile() {
           </Reveal>
         </div>
 
-        <MatchRecord player={player} />
+        <RecordTabs player={player}><MatchRecord player={player} /></RecordTabs>
 
         {player.bio ? (
           <Reveal as="section" aria-labelledby="bio-title">

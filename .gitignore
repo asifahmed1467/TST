@@ -12,3 +12,5 @@ test-results
 playwright-report
 dist-*
 .claude
+
+gradle-debug.log

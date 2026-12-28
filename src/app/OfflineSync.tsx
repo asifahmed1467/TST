@@ -24,7 +24,7 @@ export function OfflineSync() {
 
   if (!appMode || (online && !waiting)) return null;
   return (
-    <div role="status" className="fixed inset-x-0 top-0 z-[250] bg-amber-500 px-4 py-1 pt-[max(0.25rem,env(safe-area-inset-top))] text-center text-xs font-bold text-black">
+    <div role="status" className="fixed inset-x-0 top-0 z-[250] bg-amber-500 px-4 py-1 pt-[calc(var(--sat)+0.1rem)] text-center text-xs font-bold text-black">
       {online ? `Sending ${waiting} saved match${waiting > 1 ? 'es' : ''}…` : `Offline — showing saved data${waiting ? `, ${waiting} match${waiting > 1 ? 'es' : ''} waiting to send` : ''}`}
     </div>
   );

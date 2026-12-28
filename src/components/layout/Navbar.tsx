@@ -45,7 +45,7 @@ export function Navbar() {
         style={{ transform: hide ? 'translateY(-110%)' : 'translateY(0)', transitionDuration: 'var(--dur-ui)', transitionTimingFunction: 'var(--ease-aura)' }}
       >
         <div
-          className={`mx-auto mt-3 flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border px-3 pl-4 transition-colors md:mt-4 md:px-4 ${
+          className={`nav-shell mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border px-3 pl-4 transition-colors md:px-4 ${
             scrolled || open ? 'glass glass--blur border-white/10' : 'border-transparent'
           }`}
           style={{ width: "calc(100% - 1.5rem)" }}

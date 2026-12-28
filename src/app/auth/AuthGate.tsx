@@ -16,7 +16,7 @@ const OTHER = '__other__';
 
 function Shell({ children, title, sub }: { children: ReactNode; title: string; sub?: string }) {
   return (
-    <div className="fixed inset-0 z-[300] overflow-y-auto bg-black px-6 pb-10 pt-[max(2.5rem,env(safe-area-inset-top))]">
+    <div className="fixed inset-0 z-[300] overflow-y-auto bg-black px-6 pb-10 pt-[calc(var(--sat)+2.5rem)]">
       <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-center gap-5">
         <img src={crest} alt="" className="mx-auto h-20 w-20 object-contain" />
         <div className="text-center">

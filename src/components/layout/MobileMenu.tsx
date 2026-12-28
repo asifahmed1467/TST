@@ -63,14 +63,13 @@ export function MobileMenu({ open, onClose }: Props) {
           role="dialog"
           aria-modal="true"
           aria-label="Site menu"
-          className="fixed inset-0 z-[80] flex min-h-[100dvh] flex-col justify-center bg-[radial-gradient(120%_80%_at_80%_0%,#1b0e3d_0%,#07040f_60%)] px-6 sm:px-8"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: dur.ui, ease: easeBezier.aura as unknown as number[] }}
+          className="fixed inset-0 z-[80] flex min-h-[100dvh] flex-col justify-center bg-[#07040f] bg-[radial-gradient(120%_80%_at_80%_0%,#1b0e3d_0%,#07040f_60%)] px-6 sm:px-8"
+          initial={{ x: '100%' }}
+          animate={{ x: 0 }}
+          exit={{ x: '100%' }}
+          transition={{ duration: 0.28, ease: easeBezier.aura as unknown as number[] }}
         >
-          <div aria-hidden className="pointer-events-none absolute -right-24 top-1/4 h-72 w-72 rounded-full opacity-30 blur-3xl" style={{ background: 'var(--grad-nebula)' }} />
-          <div aria-hidden className="mb-8"><ClubWordmark text="short" crestSize={44} wordClassName="text-4xl" /></div>
+                    <div aria-hidden className="mb-8"><ClubWordmark text="short" crestSize={44} wordClassName="text-4xl" /></div>
           <nav aria-label="Mobile">
             <ul className="flex flex-col gap-3">
               {NAV_LINKS.map((l, i) => (

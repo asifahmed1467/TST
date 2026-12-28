@@ -16,7 +16,9 @@ import { players } from './data/players';
 import { assertPlayersDev } from './data/schema';
 import { applyClubTheme } from './config/applyTheme';
 import { initMusic } from './lib/music';
+import { Capacitor } from '@capacitor/core';
 
+if (Capacitor.isNativePlatform()) document.documentElement.classList.add('native'); // lets CSS keep clear of the Android status bar
 applyClubTheme();
 initMusic();
 if (import.meta.env.DEV) assertPlayersDev(players);

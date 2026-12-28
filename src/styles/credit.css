@@ -119,3 +119,9 @@
 /* Group table: rank is narrow and the team name (2nd column) stays visible too */
 .glass.overflow-x-auto table.tbl-rank tr > :first-child{width:2.6rem;min-width:2.6rem}
 .glass.overflow-x-auto table.tbl-rank tr > :nth-child(2){position:sticky;left:2.6rem;z-index:1;background:#0d0818;box-shadow:6px 0 10px -6px rgba(0,0,0,.7);white-space:nowrap}
+
+/* Android app: keep every top bar clear of the status bar. --sat = the larger of the system safe area and 28px in the native app. */
+:root{--sat:env(safe-area-inset-top,0px)}
+html.native{--sat:max(env(safe-area-inset-top,0px),1.75rem)}
+.nav-shell{margin-top:calc(var(--sat) + .75rem)}
+@media (min-width:768px){.nav-shell{margin-top:calc(var(--sat) + 1rem)}}

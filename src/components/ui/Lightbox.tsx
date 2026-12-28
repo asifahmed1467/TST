@@ -35,7 +35,7 @@ export function Lightbox({ photos, index, onClose, onChange }: Props) {
           className="fixed inset-0 z-[200] flex flex-col bg-black/95"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
         >
-          <div className="flex items-center justify-between px-5 pb-2 pt-[max(1rem,env(safe-area-inset-top))] text-sm text-white/80">
+          <div className="flex items-center justify-between px-5 pb-2 pt-[calc(var(--sat)+0.5rem)] text-sm text-white/80">
             <span className="font-mono tracking-widest">{String((index ?? 0) + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</span>
             <button type="button" onClick={onClose} aria-label="Close photo" className="grid h-12 w-12 place-items-center rounded-full border border-white/20 bg-white/10 text-2xl text-white active:scale-95">×</button>
           </div>

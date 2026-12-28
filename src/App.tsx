@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Navbar } from './components/layout/Navbar';
@@ -18,29 +18,54 @@ import { useLenis } from './hooks/useLenis';
 import { useQualityTier, useWebGLCheck } from './hooks/useQualityTier';
 
 const ScrollWorld = lazy(() => import('./three/scenes/ScrollWorld'));
-const Home = lazy(() => import('./pages/Home'));
-const Squad = lazy(() => import('./pages/Squad'));
-const PlayerProfile = lazy(() => import('./pages/PlayerProfile'));
-const Tactics = lazy(() => import('./pages/Tactics'));
-const Trophies = lazy(() => import('./pages/Trophies'));
-const ClubStats = lazy(() => import('./pages/ClubStats'));
-const Memories = lazy(() => import('./pages/Memories'));
-const Settings = lazy(() => import('./pages/Settings'));
-const DeleteAccount = lazy(() => import('./pages/DeleteAccount'));
-const Privacy = lazy(() => import('./pages/Privacy'));
-const AddStats = lazy(() => import('./pages/AddStats'));
-const Friendly = lazy(() => import('./pages/Friendly'));
-const Admin = lazy(() => import('./pages/Admin'));
-const Join = lazy(() => import('./pages/Join'));
-const NotFound = lazy(() => import('./pages/NotFound'));
+const loadHome = () => import('./pages/Home');
+const Home = lazy(loadHome);
+const loadSquad = () => import('./pages/Squad');
+const Squad = lazy(loadSquad);
+const loadPlayerProfile = () => import('./pages/PlayerProfile');
+const PlayerProfile = lazy(loadPlayerProfile);
+const loadTactics = () => import('./pages/Tactics');
+const Tactics = lazy(loadTactics);
+const loadTrophies = () => import('./pages/Trophies');
+const Trophies = lazy(loadTrophies);
+const loadClubStats = () => import('./pages/ClubStats');
+const ClubStats = lazy(loadClubStats);
+const loadMemories = () => import('./pages/Memories');
+const Memories = lazy(loadMemories);
+const loadSettings = () => import('./pages/Settings');
+const Settings = lazy(loadSettings);
+const loadDeleteAccount = () => import('./pages/DeleteAccount');
+const DeleteAccount = lazy(loadDeleteAccount);
+const loadPrivacy = () => import('./pages/Privacy');
+const Privacy = lazy(loadPrivacy);
+const loadAddStats = () => import('./pages/AddStats');
+const AddStats = lazy(loadAddStats);
+const loadFriendly = () => import('./pages/Friendly');
+const Friendly = lazy(loadFriendly);
+const loadAdmin = () => import('./pages/Admin');
+const Admin = lazy(loadAdmin);
+const loadJoin = () => import('./pages/Join');
+const Join = lazy(loadJoin);
+const loadNotFound = () => import('./pages/NotFound');
+const NotFound = lazy(loadNotFound);
 
+// Transparent on purpose: a solid fallback flashed a blank screen while a page's code loaded.
 function RouteFallback() {
-  return <div className="min-h-[100dvh] bg-void" aria-busy="true" />;
+  return <div className="min-h-[100dvh]" aria-busy="true" />;
+}
+
+// Warm every page's code shortly after the first paint so tapping a link never waits for it.
+const PAGE_LOADERS = [loadHome,loadSquad,loadPlayerProfile,loadTactics,loadTrophies,loadClubStats,loadMemories,loadSettings,loadDeleteAccount,loadPrivacy,loadAddStats,loadFriendly,loadAdmin,loadJoin,loadNotFound];
+function prefetchPages() {
+  const run = () => PAGE_LOADERS.forEach((l, i) => window.setTimeout(() => { void l(); }, i * 250));
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (ric) ric(run, { timeout: 4000 }); else window.setTimeout(run, 2500);
 }
 
 export default function App() {
   const location = useLocation();
   useLenis();
+  useEffect(() => { prefetchPages(); }, []);
   useQualityTier();
   useWebGLCheck();
 

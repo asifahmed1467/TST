@@ -23,7 +23,7 @@ export const club: ClubConfig = {
     'We are not a team that plays the game. We are the energy that fills the stadium. Every pass is a spark, every goal a surge, every match a legend still being written.',
   crest: '/club/crest.png',
   foundedYear: 2024,
-  theme: { primary: '#7B2FFF', secondary: '#00E5FF', accent: '#FF2E88', legend: '#FFC940' },
+  theme: { primary: '#FFB703', secondary: '#2FD8FF', accent: '#FF4D6D', legend: '#FFF0A8' },
   socials: { discord: '', youtube: '', facebook: '', tiktok: '', whatsapp: '' },
   stats: { matches: 120, wins: 84, goals: 312 },
   joinRequirements: [
@@ -39,5 +39,5 @@ export const club: ClubConfig = {
     { title: 'Welcome', text: 'Receive your jersey number and enter the squad.' },
   ],
   defaultFormation: '4-3-3',
-  siteUrl: 'https://example.com',
+  siteUrl: 'https://the-scout-of-titans.vercel.app',
 };

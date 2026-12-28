@@ -6,7 +6,7 @@ import { club } from '../src/config/club.config';
 import { players } from '../src/data/players';
 
 const ROOT = resolve(import.meta.dirname, '..');
-const STATIC_ROUTES = ['/', '/squad', '/tactics', '/trophies', '/club', '/memories', '/join'];
+const STATIC_ROUTES = ['/', '/squad', '/tactics', '/trophies', '/club', '/memories', '/community', '/news', '/submit-stats', '/join'];
 
 export function buildSitemap(base: string, slugs: string[], lastmod: string): string {
   const root = base.replace(/\/+$/, '');

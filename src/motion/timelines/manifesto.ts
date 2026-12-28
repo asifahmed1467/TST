@@ -3,6 +3,7 @@
 // lit words their faint aura halo, so the DOM rule (transform/opacity/filter) holds.
 import { splitElement } from '@/lib/splitText';
 import { gsap, refreshSoon, scrubAmount } from '../gsapSetup';
+import { isMobileTier } from '../device';
 import { ease, fx, fxScroll } from '../tokens';
 import type { Killable } from './types';
 
@@ -38,7 +39,7 @@ export function manifesto({ section, text, reduced }: ManifestoOptions): Killabl
   });
 
   const ctx = gsap.context(() => {
-    if (reduced) {
+    if (reduced || isMobileTier()) {
       gsap.set(base, { opacity: 1 });
       gsap.set(glows, { opacity: 0 });
       gsap.fromTo(

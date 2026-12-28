@@ -4,15 +4,15 @@ import { club } from '@/config/club.config';
 import type { Tier } from '@/types/player';
 
 export const palette = {
-  void: '#05030A',
-  void2: '#0C0817',
+  void: '#04060D',
+  void2: '#0A0E1A',
   aura1: club.theme.primary,
   aura2: club.theme.secondary,
   aura3: club.theme.accent,
   legend: club.theme.legend,
-  textHi: '#F4F1FF',
-  textMid: '#A9A3C2',
-  textLow: '#7D769A',
+  textHi: '#FBF8EE',
+  textMid: '#B4B8C8',
+  textLow: '#8088A0',
 } as const;
 
 export const tierColor: Record<Tier, string> = {

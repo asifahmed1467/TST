@@ -116,7 +116,7 @@ function boom(c: AudioContext) {
 
 export function playSound(name: SoundName): void {
   if (!useAppStore.getState().audioOn) return;
-  if (name === 'drone') return; // ambient bed is now the phonk track (lib/music.ts)
+  if (name === 'drone') return; // ambient bed is now the background music track (lib/music.ts)
   const c = running();
   if (!c || !master) return;
   if (name === 'tick') tick(c);

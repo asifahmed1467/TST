@@ -96,7 +96,7 @@ function World({ tier, mobile, fadeRef }: { tier: QualityTier; mobile: boolean; 
         transparent: additive,
         depthWrite: false,
         depthTest: false,
-        blending: additive ? AdditiveBlending : undefined,
+        ...(additive ? { blending: AdditiveBlending } : {}),
         side: DoubleSide,
       });
 

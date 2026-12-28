@@ -1,0 +1,30 @@
+/* Phone/touch squad card: zero per-frame JavaScript. Scroll motion is a CSS scroll-driven animation (compositor thread, 120Hz-friendly);
+   browsers without it get a one-shot reveal. Off-screen cards are skipped entirely via content-visibility. */
+.plc { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+.plc__card { transform-origin: 50% 70%; backface-visibility: hidden; }
+.plc__bar > div { transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(.22,1,.36,1) .15s; will-change: transform; }
+.plc.is-in .plc__bar > div { transform: scaleX(1); }
+.plc__edge { opacity: 0; }
+.plc__sweep { position: absolute; inset: 0 -50%; transform: translate3d(-130%,0,0) skewX(-12deg); background: linear-gradient(90deg, transparent 35%, rgba(255,255,255,.26) 50%, transparent 65%); pointer-events: none; }
+
+@supports (animation-timeline: view()) {
+  .plc__card { animation: plc-wheel linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  .plc__photo { animation: plc-par linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  .plc__edge { animation: plc-edge linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  .plc__sweep { animation: plc-sweep linear both; animation-timeline: view(); animation-range: cover 18% cover 70%; }
+}
+@supports not (animation-timeline: view()) {
+  .plc__card { opacity: 0; transform: perspective(900px) rotateX(30deg) translate3d(0, 36px, 0) scale(.92); transition: transform .8s cubic-bezier(.22,1,.36,1), opacity .6s; }
+  .plc.is-in .plc__card { opacity: 1; transform: none; }
+}
+@keyframes plc-wheel {
+  0% { opacity: .1; transform: perspective(900px) rotateX(48deg) translate3d(0, 0, -160px) scale(.84); }
+  20% { opacity: 1; transform: perspective(900px) rotateX(8deg) translate3d(0, 0, -20px) scale(.98); }
+  42% { opacity: 1; transform: perspective(900px) rotateX(0) translate3d(0, 0, 40px) scale(1.03); }
+  70% { opacity: 1; transform: perspective(900px) rotateX(-4deg) translate3d(0, 0, -20px) scale(.97); }
+  100% { opacity: .3; transform: perspective(900px) rotateX(-34deg) translate3d(0, 0, -160px) scale(.84); }
+}
+@keyframes plc-par { from { transform: translate3d(0, -9%, 0) scale(1.22); } to { transform: translate3d(0, 9%, 0) scale(1.22); } }
+@keyframes plc-edge { 0%, 14% { opacity: 0; } 42% { opacity: 1; } 72%, 100% { opacity: 0; } }
+@keyframes plc-sweep { from { transform: translate3d(-130%,0,0) skewX(-12deg); } to { transform: translate3d(130%,0,0) skewX(-12deg); } }
+@media (prefers-reduced-motion: reduce) { .plc__card, .plc__photo, .plc__edge, .plc__sweep { animation: none !important; opacity: 1; transform: none; } .plc__bar > div { transition: none; transform: none; } }

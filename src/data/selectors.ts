@@ -1,5 +1,7 @@
 import { players as rosterSource } from './players';
 import { simulatePlayers } from './simulate';
+import { mergePlayers } from './playerMerge';
+import { usePlayerEditsStore } from '@/store/usePlayerEditsStore';
 import type { Player, PositionGroup, Position, Tier } from '@/types/player';
 
 export type SortKey = 'overall' | 'name' | 'jersey' | 'joined';
@@ -21,12 +23,13 @@ function simulatedCount(): number | null {
   return Number.isFinite(n) && n >= 0 && n <= 200 ? n : null;
 }
 
-let cache: { key: number | null; list: Player[] } | null = null;
+let cache: { key: number | null; edits: unknown; list: Player[] } | null = null;
 
 export function getAllPlayers(): Player[] {
   const key = simulatedCount();
-  if (!cache || cache.key !== key) {
-    cache = { key, list: key === null ? rosterSource : simulatePlayers(key) };
+  const edits = usePlayerEditsStore.getState().edits;
+  if (!cache || cache.key !== key || cache.edits !== edits) {
+    cache = { key, edits, list: key === null ? mergePlayers(rosterSource, edits) : simulatePlayers(key) };
   }
   return cache.list;
 }

@@ -1,6 +1,8 @@
 // /player/:slug (§5.2). Everything from selectors; unknown slug -> themed NotFound.
 import { RecordTabs } from '@/friendly/ProfileTabs';
-import { useRef, useState, type ReactNode } from 'react';
+import { playerBio } from '@/data/bios';
+import { getCommunityFor, winRate, type Line } from '@/data/community';
+import { Suspense, lazy, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, Facebook } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { PageMeta } from '@/components/ui/PageMeta';
@@ -15,11 +17,14 @@ import { Counter } from '@/components/ui/Counter';
 import { YouTubeFacade } from '@/components/ui/YouTubeFacade';
 import { countryFlag, countryName } from '@/components/ui/countryFlag';
 import { club } from '@/config/club.config';
+import { useSubmitted } from '@/store/useSubmittedStore';
 import { getPlayerBySlug, getPrevNext } from '@/data/selectors';
 import { fx, stagger, useBreathe, useDrift, useIgnite, useOrbit, useParallax, useStatsCountUp } from '@/motion';
 import { useInViewOnce } from '@/hooks/useInViewOnce';
 import type { Player } from '@/types/player';
 import { NotFoundView } from './NotFound';
+
+const PlayerAuraScene = lazy(() => import('@/three/scenes/PlayerAuraScene'));
 
 const FOOT = { Left: 'Left foot', Right: 'Right foot', Both: 'Both feet' } as const;
 const fmtDate = (iso?: string) => {
@@ -203,6 +208,44 @@ function StatBars({ stats }: { stats: Player['stats'] }) {
   );
 }
 
+function CommunityRecord({ player }: { player: Player }) {
+  const { cobeg, efob } = getCommunityFor(player);
+  const sub = useSubmitted();
+  const mine = sub.bySlug[player.slug];
+  const mineAll = sub.matches.filter((m) => m.slug === player.slug);
+  if (!cobeg && !efob && !mineAll.length) return null;
+  const col = (label: string, tone: string, l: Line | null) => (
+    <div className="glass px-5 py-5" style={{ boxShadow: `0 0 40px -22px ${tone}` }}>
+      <p className="font-mono text-xs uppercase tracking-[0.18em]" style={{ color: tone }}>{label}</p>
+      {l ? (
+        <>
+          <p className="mt-2 font-mono text-3xl font-bold tabular-nums text-text-hi">{l.played} <span className="text-sm text-text-mid">matches</span></p>
+          <p className="mt-1 font-mono text-sm text-text-mid">{l.wins}W · {l.draws}D · {l.losses}L · {winRate(l)}% win rate</p>
+        </>
+      ) : <p className="mt-2 text-sm text-text-mid">No data found for this player.</p>}
+    </div>
+  );
+  const total = { played: (cobeg?.played ?? 0) + (efob?.played ?? 0), wins: (cobeg?.wins ?? 0) + (efob?.wins ?? 0), draws: (cobeg?.draws ?? 0) + (efob?.draws ?? 0), losses: (cobeg?.losses ?? 0) + (efob?.losses ?? 0), gf: 0, ga: 0 };
+  const overall = mine ? { ...total, played: total.played + mine.played, wins: total.wins + mine.wins, draws: total.draws + mine.draws, losses: total.losses + mine.losses } : total;
+  const goals = mineAll.reduce((a, m) => a + (m.goals ?? 0), 0), assists = mineAll.reduce((a, m) => a + (m.assists ?? 0), 0);
+  return (
+    <Reveal as="section" aria-labelledby="community-title">
+      <SectionHeading id="community-title" eyebrow="By community" title="COBEG · eFOB · Overall" />
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        {col('COBEG', 'var(--aura-1)', cobeg)}
+        {col('eFOB', 'var(--aura-2)', efob)}
+        {col('Overall', 'var(--legend)', overall)}
+      </div>
+      {mineAll.length ? (
+        <p className="mt-3 font-mono text-xs text-text-mid">
+          Includes {mine?.played ?? 0} match{(mine?.played ?? 0) === 1 ? '' : 'es'} added from screenshots ({mineAll.length} submitted{goals || assists ? `, ${goals} goals, ${assists} assists` : ''}).
+        </p>
+      ) : null}
+      <Link to="/submit-stats" className="mt-3 inline-flex min-h-11 items-center font-display text-xs font-bold uppercase tracking-wider text-text-hi underline decoration-aura-1 underline-offset-4">Add a match screenshot</Link>
+    </Reveal>
+  );
+}
+
 function MatchRecord({ player }: { player: Player }) {
   const root = useRef<HTMLDivElement>(null);
   useStatsCountUp(root);
@@ -247,7 +290,7 @@ function MatchRecord({ player }: { player: Player }) {
           <p className="font-mono text-xs text-text-mid">{r.wins}W · {r.draws}D · {r.losses}L</p>
         </div>
       </div>
-      <p className="mt-3 font-mono text-xs text-text-mid">Source: COBEG, snapshot 16 Dec 2026</p>
+      <p className="mt-3 font-mono text-xs text-text-mid">Source: COBEG, updated twice a day</p>
     </Reveal>
   );
 }
@@ -258,6 +301,11 @@ export default function PlayerProfile() {
   if (!player) return <NotFoundView kind="player" />;
 
   const { prev, next } = getPrevNext(player.slug);
+  const cm = getCommunityFor(player);
+  const total = {
+    played: (cm.cobeg?.played ?? 0) + (cm.efob?.played ?? 0), wins: (cm.cobeg?.wins ?? 0) + (cm.efob?.wins ?? 0),
+    draws: (cm.cobeg?.draws ?? 0) + (cm.efob?.draws ?? 0), losses: (cm.cobeg?.losses ?? 0) + (cm.efob?.losses ?? 0), gf: 0, ga: 0,
+  };
   const flag = countryFlag(player.country);
   const highlights = player.highlights ?? [];
   type FactItem = { label: string; value: ReactNode };
@@ -282,6 +330,7 @@ export default function PlayerProfile() {
         path={`/player/${player.slug}`}
         image={player.photo ? resolvePhoto(player.photo) : '/og.jpg'}
       />
+      <Suspense fallback={null}><PlayerAuraScene seed={{ slug: player.slug, tier: player.tier, matches: total.played, winRate: winRate(total), overall: player.overall }} /></Suspense>
       <ProfileHero player={player} />
 
       <div className="mx-auto flex max-w-7xl flex-col gap-16 px-5 pb-20 md:gap-24 md:px-10 md:pb-28">
@@ -303,14 +352,12 @@ export default function PlayerProfile() {
           </Reveal>
         </div>
 
-        <RecordTabs player={player}><MatchRecord player={player} /></RecordTabs>
+        <RecordTabs player={player}><CommunityRecord player={player} /><MatchRecord player={player} /></RecordTabs>
 
-        {player.bio ? (
-          <Reveal as="section" aria-labelledby="bio-title">
-            <SectionHeading id="bio-title" eyebrow="The story" title="Bio" />
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-mid">{player.bio}</p>
-          </Reveal>
-        ) : null}
+        <Reveal as="section" aria-labelledby="bio-title">
+          <SectionHeading id="bio-title" eyebrow="The story" title="Bio" />
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-mid">{playerBio(player).text}</p>
+        </Reveal>
 
         {highlights.length > 0 ? (
           <Reveal as="section" aria-labelledby="hl-title">

@@ -1,5 +1,5 @@
 // Intro loader (§4.1): ring draws (stroke-dashoffset) while a mono counter tracks REAL asset
-// progress -> ring collapses to a dot -> dot bursts into particles -> 80ms flash -> reveal.
+// progress -> ring collapses to a dot -> dot bursts into particles -> reveal.
 // Shows once per session, skippable, aria-hidden, never blocks the page for long.
 import { useEffect, useRef, useState } from 'react';
 import { club } from '@/config/club.config';
@@ -10,7 +10,7 @@ import { trackAssetProgress } from '@/motion/assetProgress';
 import { gsap } from '@/motion/gsapSetup';
 import { palette } from '@/motion/palette';
 import { isMobileTier } from '@/motion/device';
-import { dur, durFx, ease, fx, fxLoader, stagger } from '@/motion/tokens';
+import { dur, ease, fx, fxLoader, stagger } from '@/motion/tokens';
 import { useAppStore } from '@/store/useAppStore';
 
 const R = fxLoader.ringRadius;
@@ -39,7 +39,6 @@ export function Loader() {
   const count = useRef<HTMLSpanElement>(null);
   const dot = useRef<HTMLDivElement>(null);
   const burst = useRef<HTMLDivElement>(null);
-  const flash = useRef<HTMLDivElement>(null);
   const bg = useRef<HTMLDivElement>(null);
   const letters = useRef<HTMLSpanElement[]>([]);
 
@@ -96,7 +95,8 @@ export function Loader() {
       gsap.killTweensOf(shown);
       const el = root.current;
       if (!el) return teardown();
-      if (reduced || fast) {
+      // Phones and reduced motion: a plain, quick fade. (The flash + particle burst read as a blink on small screens.)
+      if (reduced || fast || isMobileTier()) {
         setLoaderDone(true);
         gsap.to(el, { opacity: 0, duration: reduced ? fx.reducedFade : dur.ui, ease: ease.aura, onComplete: teardown });
         return;
@@ -133,12 +133,9 @@ export function Loader() {
           },
           dur.ui,
         )
-        // 3. 80ms white flash (aura-tinted white, never flat)
-        .to(flash.current, { opacity: 1, duration: durFx.loaderFlash / 2, ease: ease.aura }, dur.ui)
-        .add(() => setLoaderDone(true), dur.ui + durFx.loaderFlash / 2)
-        .to(flash.current, { opacity: 0, duration: durFx.loaderFlash, ease: ease.aura }, dur.ui + durFx.loaderFlash / 2)
-        // 4. reveal: void fades away
-        .to(bg.current, { opacity: 0, duration: dur.reveal, ease: ease.aura }, dur.ui + durFx.loaderFlash / 2);
+        // 3. no flash (a white frame read as a glitch): the void simply fades away while the page is revealed
+        .add(() => setLoaderDone(true), dur.ui)
+        .to(bg.current, { opacity: 0, duration: dur.reveal, ease: ease.aura }, dur.ui);
     };
 
     const tryFinish = () => {
@@ -271,7 +268,6 @@ export function Loader() {
       <p className="pointer-events-none absolute inset-x-0 bottom-10 text-center font-mono text-[0.7rem] uppercase tracking-[0.4em]" style={{ color: palette.textHi, opacity: 0.6 }}>
         Tap to enter &middot; sound on
       </p>
-      <div ref={flash} className="pointer-events-none absolute inset-0 opacity-0" style={{ background: palette.textHi }} />
     </div>
   );
 }

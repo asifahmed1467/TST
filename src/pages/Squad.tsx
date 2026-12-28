@@ -1,6 +1,8 @@
 // /squad — full roster (§5.1). All data via selectors; filters/sort are pure client state.
+import { usePlayersVersion } from '@/store/usePlayerEditsStore';
+import { AuraStage } from '@/components/club/AuraStage';
+import { SquadCommunityStats } from '@/components/club/SquadCommunityStats';
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { PageMeta } from '@/components/ui/PageMeta';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { AuraButton } from '@/components/ui/AuraButton';
@@ -8,8 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PlayerCard2D } from '@/components/ui/PlayerCard2D';
 import { club } from '@/config/club.config';
 import { getAllPlayers, positionToGroup, sortPlayers, type SortKey } from '@/data/selectors';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { useAuraInteraction, useIgnite, dur, easeBezier } from '@/motion';
+import { useAuraInteraction, useIgnite } from '@/motion';
 import type { PositionGroup, Tier } from '@/types/player';
 
 const GROUPS: { id: PositionGroup; label: string; title: string }[] = [
@@ -60,8 +61,8 @@ function Chip({ active, tier, onClick, children, title }: { active: boolean; tie
 }
 
 export default function Squad() {
-  const all = useMemo(() => getAllPlayers(), []);
-  const reduced = useReducedMotion();
+  const pv = usePlayersVersion();
+  const all = useMemo(() => getAllPlayers(), [pv]); // eslint-disable-line react-hooks/exhaustive-deps
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<PositionGroup | null>(null);
   const [tier, setTier] = useState<Tier | null>(null);
@@ -91,8 +92,8 @@ export default function Squad() {
     setGroup(null);
     setTier(null);
   };
+  const isTouchDevice = useMemo(() => typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768), []);
   const still = shown.length > 24;
-  const t = { duration: reduced ? 0 : dur.ui, ease: easeBezier.aura as unknown as number[] };
 
   return (
     <main id="main" className="page-shell" aria-labelledby="page-title">
@@ -101,6 +102,7 @@ export default function Squad() {
         description={`Meet all ${all.length} players of ${club.name}. Filter by position and tier, sort by overall, name, jersey or join date.`}
         path="/squad"
       />
+      <AuraStage />
       <div aria-hidden className="page-glow" />
       <div className="relative mx-auto max-w-[96rem]">
         <div ref={headRef}>
@@ -116,6 +118,8 @@ export default function Squad() {
             </p>
           </PageHeader>
         </div>
+
+        <SquadCommunityStats />
 
         {/* Sticky glass controls */}
         <section
@@ -186,23 +190,14 @@ export default function Squad() {
               }
             />
           ) : (
-            <motion.ul layout={!still} data-testid="squad-grid" className="grid grid-cols-2 gap-2.5 sm:gap-5 md:grid-cols-3 lg:gap-6 xl:grid-cols-4 2xl:grid-cols-5">
-              <AnimatePresence mode="popLayout" initial={false}>
-                {shown.map((p, i) => (
-                  <motion.li
-                    key={p.id}
-                    layout={!still}
-                    initial={{ opacity: 0, scale: 0.94 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.94 }}
-                    transition={{ ...t, layout: t }}
-                    className={`min-w-0 ${still ? 'cv-auto' : ''}`}
-                  >
-                    <PlayerCard2D player={p} priority={i < 4} still={still} />
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-            </motion.ul>
+            // Plain list: no layout animations or per-card visibility tricks (those made scrolling janky and the page jump).
+            <ul data-testid="squad-grid" className="grid grid-cols-2 gap-2.5 sm:gap-5 md:grid-cols-3 lg:gap-6 xl:grid-cols-4 2xl:grid-cols-5">
+              {shown.map((p, i) => (
+                <li key={p.id} className="min-w-0">
+                  <PlayerCard2D player={p} priority={i < 4} still={still || isTouchDevice} />
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       </div>

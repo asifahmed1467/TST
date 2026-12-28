@@ -68,7 +68,7 @@ Edit `src/config/club.config.ts`:
 - `joinRequirements`, `tryoutSteps`, `defaultFormation`.
 - Crest: replace `public/club/crest.svg` (or point `crest` at a PNG).
 
-Club name and tagline are set in `club.config.ts` (also in `index.html` and `public/manifest.webmanifest`). Background music: `public/sounds/phonk.mp3`, started by `src/lib/music.ts` (see Music below).
+Club name and tagline are set in `club.config.ts` (also in `index.html` and `public/manifest.webmanifest`). Background music: `public/sounds/aura-farming.mp3`, started by `src/lib/music.ts` (see Music below).
 
 ## 4. Matches and trophies
 
@@ -109,6 +109,6 @@ Formations (11 slots each) are in `src/data/formations.ts`.
 
 ## Music
 
-`public/sounds/phonk.mp3` plays automatically when the site opens, fading in. Browsers block audible autoplay until the
+`public/sounds/aura-farming.mp3` plays automatically when the site opens, fading in. Browsers block audible autoplay until the
 visitor interacts, so if it is blocked the track starts on the first click, tap or key press. The sound icon in the navbar
 mutes it; a muted choice is remembered. To change the track, replace the file (keep the name) or edit `SRC` in `src/lib/music.ts`.

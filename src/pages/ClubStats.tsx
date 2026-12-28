@@ -1,4 +1,5 @@
 // /club — full real club statistics (COBEG snapshot). Data from src/data/clubStats.ts + players' `record`.
+import { usePlayersVersion } from '@/store/usePlayerEditsStore';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CountTiles, OutcomeChip, WdlBar, pct } from '@/components/club/ClubBits';
@@ -345,7 +346,8 @@ const T_FILTERS: { k: TransferFilter; l: string }[] = [{ k: 'all', l: 'All' }, {
 function Transfers() {
   const [filter, setFilter] = useState<TransferFilter>('all');
   const [showAll, setShowAll] = useState(false);
-  const slugs = useMemo(() => new Map(getAllPlayers().map((p) => [normName(p.name), p.slug])), []);
+  const pv = usePlayersVersion();
+  const slugs = useMemo(() => new Map(getAllPlayers().map((p) => [normName(p.name), p.slug])), [pv]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => transferHistory.filter((t) => filter === 'all' || t.type === filter), [filter]);
   const shown = showAll ? rows : rows.slice(0, 12);
   return (

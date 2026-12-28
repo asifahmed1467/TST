@@ -3,6 +3,7 @@
 // because they mount lazily.
 import { useEffect, useLayoutEffect, useMemo, useRef, type FocusEventHandler, type PointerEventHandler, type RefObject } from 'react';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { isMobileTier } from '../device';
 import { statsCountUp } from './statsCountUp';
 import { heroScrollOut } from './heroScrollOut';
 import { heroCinematic } from './heroCinematic';
@@ -48,6 +49,7 @@ export function useHeroCinematic(runway: ElRef, stage: ElRef, scene: SceneRef<He
     const r = runway.current;
     const s = stage.current;
     if (!r || !s) return;
+    if (isMobileTier()) return; // phones: static hero, no pinned scrub
     const h = reduced
       ? heroScrollOut({ section: s, overlay: overlay?.current ?? null, getScene: () => scene.current, reduced: true })
       : heroCinematic({ runway: r, stage: s, getScene: () => scene.current });

@@ -3,6 +3,7 @@
 //   the scene's own drag + autoRotate are turned off. The scene ref is passed straight to the controller.
 // - No WebGL / scene error: snap-scroll row of PlayerCard2D (real links), same overlay + keyboard.
 // - Screen readers get: aria-live announcement of the active player + a real list of every player.
+import { usePlayersVersion } from '@/store/usePlayerEditsStore';
 import {
   lazy,
   Suspense,
@@ -95,7 +96,8 @@ function QuickStats({ player, id, onOpen }: { player: Player; id: string; onOpen
 }
 
 export function SquadShowcase() {
-  const players = useMemo(() => getAllPlayers(), []);
+  const pv = usePlayersVersion();
+  const players = useMemo(() => getAllPlayers(), [pv]); // eslint-disable-line react-hooks/exhaustive-deps
   const n = players.length;
   const webglOk = useAppStore((s) => s.webglOk);
   const [active, setActive] = useState(0);

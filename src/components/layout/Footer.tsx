@@ -84,7 +84,7 @@ export function Footer() {
           <ul className="grid grid-cols-2 gap-x-6">
             {NAV_LINKS.map((l) => (
               <li key={l.to}>
-                <Link to={l.to} className="inline-flex min-h-11 items-center text-sm uppercase tracking-[0.14em] text-text-mid hover:text-text-hi">
+                <Link to={l.to} className="inline-flex min-h-11 min-w-11 items-center text-sm uppercase tracking-[0.14em] text-text-mid hover:text-text-hi">
                   {l.label}
                 </Link>
               </li>

@@ -2,257 +2,262 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://example.com/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://example.com/squad</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://example.com/tactics</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://example.com/trophies</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://example.com/club</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://example.com/memories</loc>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://example.com/join</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://example.com/player/asif</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/mumtahinul-islam</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/sayeed-al-masum</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/raisul-islam-sakib</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/mohammed-raihan</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/jobaer-alam</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/shariful-islam</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/razzake-shah-rifat</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/sabab</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/abdullah-al-foysal</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/naimur-rashid-rafi</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/rasel-mahmud</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/tirtho-sikdar</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/pantho-micheal-rodrigues</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/opu-barman</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/mahin-rahman</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/md-faisal-rb</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/loknath-sarkar-sajol</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/fahim-mahmud-prince</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/tamim-talha-saad</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/ifthakharul-islam-shajan</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/affan-raiyan-siddiqui</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/kabir-ahamed-sajib</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/bijoy-ghosh-roy</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/nayeem-ahmed</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/injamul-haque</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/fahim-ahmed-burhan</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/ankon-peter-gomes</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/dip-sen-pranto</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/junaid-khan-atik</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/emtiaz-ahmed</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/turjo-chowdhury</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/s-k-kiron</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/aklas-hosen</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/abu-naeem</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/arafat-islam</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/kawsar-jahan-murad</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/sayeem-ahammed</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/ashikul-haque-ashike</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/mohammad-alauddin</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/himaloy-ahmed</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/saymul-islam</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/naqeeb-mohammed</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/bikram-sarkar</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://example.com/player/sultan-mahmud</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.6</priority>
   </url>
 </urlset>

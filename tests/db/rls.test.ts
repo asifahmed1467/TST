@@ -140,3 +140,29 @@ describe('friendly stats RLS', () => {
     expect((await db.query("select 1 from public.friendly_matches where internal")).rows).toHaveLength(0);
   });
 });
+
+describe('memories RLS', () => {
+  beforeAll(async () => { await db.exec(readFileSync('supabase/migrations/0004_memories.sql', 'utf8')); });
+  const ins = (u: string, p: string) => `insert into public.memories (uploaded_by, path) values ('${u}','${p}')`;
+  it('anon cannot read or write', async () => {
+    await expect(as(null, 'select * from public.memories')).rejects.toThrow();
+    await expect(as(null, ins(B, 'x'))).rejects.toThrow();
+  });
+  it('a member adds a photo under their own id only', async () => {
+    await as(B, ins(B, `${B}/1.webp`));
+    await expect(as(B, ins(A, `${A}/2.webp`))).rejects.toThrow();
+  });
+  it('members see all photos; only the owner or an admin deletes', async () => {
+    await as(A, ins(A, `${A}/3.webp`));
+    expect((await as(B, 'select id from public.memories')).rows).toHaveLength(2);
+    await as(B, `delete from public.memories where uploaded_by='${A}'`);
+    expect((await as(A, 'select id from public.memories')).rows).toHaveLength(2);
+    await as(A, `delete from public.memories where uploaded_by='${B}'`); // admin
+    expect((await as(A, 'select id from public.memories')).rows).toHaveLength(1);
+  });
+  it('a suspended account sees nothing', async () => {
+    await db.exec(`update public.profiles set role='pending' where id='${B}'`);
+    expect((await as(B, 'select id from public.memories')).rows).toHaveLength(0);
+    await db.exec(`update public.profiles set role='member' where id='${B}'`);
+  });
+});

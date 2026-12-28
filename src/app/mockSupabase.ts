@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Row = Record<string, unknown>;
-interface DB { users: { id: string; email: string; password: string; meta: Row }[]; profiles: Row[]; friendly_matches: Row[]; session: string | null }
+interface DB { users: { id: string; email: string; password: string; meta: Row }[]; profiles: Row[]; friendly_matches: Row[]; memories?: Row[]; files?: Record<string, string>; session: string | null }
 const KEY = 'tst.mock.db';
 const CODE = '123456';
 const uuid = () => crypto.randomUUID();
@@ -20,6 +20,7 @@ function load(): DB {
   };
 }
 const db = load();
+db.memories ??= []; db.files ??= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* full */ } };
 const err = (message: string, code?: string) => ({ message, code });
 
@@ -72,10 +73,32 @@ class Q implements PromiseLike<{ data: unknown; error: unknown }> {
     if (this.table === 'friendly_overall') return [overall()];
     if (this.table === 'friendly_player_totals') return totals(db.friendly_matches);
     if (this.table === 'profiles') return db.profiles.filter((p) => isAdmin() || p.id === db.session);
+    if (this.table === 'memories') return db.memories!;
     return db.friendly_matches;
+  }
+  private runMemories(): { data: unknown; error: unknown } {
+    const list = db.memories!;
+    if (!isMember()) return this.op === 'select' ? { data: [], error: null } : { data: null, error: err('permission denied', '42501') };
+    if (this.op === 'insert') {
+      const p = this.payload as Row;
+      if (p.uploaded_by !== db.session) return { data: null, error: err('new row violates row-level security policy', '42501') };
+      const row: Row = { caption: null, width: null, height: null, created_at: new Date().toISOString(), ...p, id: String(p.id ?? uuid()) };
+      list.push(row); save();
+      return { data: { id: row.id }, error: null };
+    }
+    const hit = list.filter((r) => this.filters.every(([c, v]) => r[c] === v));
+    if (this.op === 'delete') {
+      const ids = new Set(hit.filter((r) => r.uploaded_by === db.session || isAdmin()).map((r) => r.id));
+      list.splice(0, list.length, ...list.filter((r) => !ids.has(r.id))); save();
+      return { data: null, error: null };
+    }
+    let rows = hit;
+    if (this.ord) { const [c, asc] = this.ord; rows = [...rows].sort((a, b) => (String(a[c]) < String(b[c]) ? -1 : 1) * (asc ? 1 : -1)); }
+    return { data: rows.slice(0, this.lim), error: null };
   }
   private run(): { data: unknown; error: unknown } {
     if (!db.session) return { data: null, error: err('permission denied') };
+    if (this.table === 'memories') return this.runMemories();
     if (this.table === 'friendly_matches' && !isMember()) return this.op === 'select' ? { data: [], error: null } : { data: null, error: err('permission denied', '42501') };
     if (this.op === 'insert') {
       const p = this.payload as Row;
@@ -180,9 +203,15 @@ export function createMockSupabase(): SupabaseClient {
       return { data: null, error: err('unknown function') };
     },
     storage: { from: () => ({
-      upload: async () => ({ data: {}, error: null }),
-      remove: async () => ({ data: [], error: null }),
-      createSignedUrl: async () => ({ data: { signedUrl: 'about:blank' }, error: null }),
+      upload: async (path: string, blob: Blob) => {
+        const url = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsDataURL(blob); });
+        db.files![path] = url; save();
+        return { data: {}, error: null };
+      },
+      list: async (folder: string) => ({ data: Object.keys(db.files!).filter((k) => k.startsWith(folder + '/')).map((k) => ({ name: k.slice(folder.length + 1) })), error: null }),
+      remove: async (paths: string[]) => { paths.forEach((x) => delete db.files![x]); save(); return { data: [], error: null }; },
+      createSignedUrl: async (path: string) => ({ data: { signedUrl: db.files![path] ?? 'about:blank' }, error: null }),
+      createSignedUrls: async (paths: string[]) => ({ data: paths.map((path) => ({ path, signedUrl: db.files![path] ?? null, error: null })), error: null }),
     }) },
   };
   return client as unknown as SupabaseClient;

@@ -54,16 +54,16 @@ export async function shotUrl(path: string): Promise<string | null> {
 }
 
 /** Shrink a picked screenshot below ~480 KB (WebP, then smaller sizes) before upload. */
-export async function compressShot(file: File): Promise<Blob> {
+export async function compressShot(file: File, maxBytes = MAX_BYTES, maxSide = 1600): Promise<Blob & { w?: number; h?: number }> {
   const bmp = await createImageBitmap(file);
-  let scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  let scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
   for (let i = 0; i < 6; i++) {
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
     c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
     for (const q of [0.82, 0.65, 0.5]) {
       const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/webp', q));
-      if (blob && blob.size <= MAX_BYTES) return blob;
+      if (blob && blob.size <= maxBytes) return Object.assign(blob, { w: c.width, h: c.height });
     }
     scale *= 0.75;
   }

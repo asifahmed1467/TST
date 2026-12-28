@@ -20,6 +20,15 @@ export default function DeleteAccount() {
     setBusy(true); setMsg('');
     const { error: e1 } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pw });
     if (e1) { setBusy(false); setMsg('Wrong email or password.'); return; }
+    // Remove this person's uploaded files too (best effort), then the account and its rows.
+    try {
+      const { data: u } = await supabase.auth.getUser();
+      const uid = u.user?.id;
+      if (uid) for (const bucket of ['memories', 'friendly-shots']) {
+        const { data: files } = await supabase.storage.from(bucket).list(uid, { limit: 1000 });
+        if (files?.length) await supabase.storage.from(bucket).remove(files.map((f) => `${uid}/${f.name}`));
+      }
+    } catch { /* the account is still deleted below */ }
     const { error: e2 } = await supabase.rpc('delete_my_account');
     await supabase.auth.signOut();
     setBusy(false);

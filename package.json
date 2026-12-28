@@ -29,6 +29,7 @@
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.17.10",
     "@react-three/postprocessing": "^2.16.6",
+    "@supabase/supabase-js": "^2.121.0",
     "detect-gpu": "^5.0.70",
     "framer-motion": "^11.15.0",
     "gsap": "^3.12.5",
@@ -46,6 +47,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@capacitor/cli": "^8.7.2",
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^9.17.0",
     "@playwright/test": "^1.66.0",
     "@types/node": "^22.10.2",

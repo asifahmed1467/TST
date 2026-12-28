@@ -1,4 +1,7 @@
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/app/auth/AuthContext';
+import { supabaseConfigured } from '@/app/supabase';
 import { APP_VERSION } from '@/app/version';
 import { club } from '@/config/club.config';
 import { getReducedMotion } from '@/hooks/useReducedMotion';
@@ -20,6 +23,7 @@ export default function Settings() {
   const setAudioOn = useAppStore((s) => s.setAudioOn);
   const graphics = useAppStore((s) => s.graphics);
   const setGraphics = useAppStore((s) => s.setGraphics);
+  const { profile, signOut } = useAuth();
   const reduce = getReducedMotion();
   const setReduce = (v: boolean) => {
     try { localStorage.setItem('aura.reduce', v ? '1' : '0'); } catch { /* storage unavailable */ }
@@ -53,6 +57,14 @@ export default function Settings() {
           <p className="text-base font-semibold text-white">Version</p><p className="font-mono text-sm text-text-mid">TST Hub {APP_VERSION}</p>
         </div>
         <p className="px-1 pt-2 text-xs leading-relaxed text-text-mid">The Scout of Titans is an independent community club. Not affiliated with, endorsed or sponsored by KONAMI.</p>
+        {supabaseConfigured && profile && (
+          <div className={`${row} flex-col items-stretch`}>
+            <div><p className="text-base font-semibold text-white">Account</p><p className="break-all text-sm text-text-mid">{profile.email} · {profile.role}</p></div>
+            <button type="button" onClick={() => void signOut()} className="min-h-11 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white">Log out</button>
+          </div>
+        )}
+        <Link to="/privacy" className={row}><span className="text-base font-semibold text-white">Privacy policy</span><span aria-hidden>›</span></Link>
+        {supabaseConfigured && <Link to="/delete-account" className={row}><span className="text-base font-semibold text-red-300">Delete account</span><span aria-hidden>›</span></Link>}
       </div>
     </main>
   );

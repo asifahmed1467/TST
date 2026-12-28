@@ -6,6 +6,8 @@ import { Footer } from './components/layout/Footer';
 import { GrainOverlay } from './components/layout/GrainOverlay';
 import { getReducedMotion } from './hooks/useReducedMotion';
 import { NativeBridge } from './app/NativeBridge';
+import { AuthProvider } from './app/auth/AuthContext';
+import { AuthGate } from './app/auth/AuthGate';
 import { BottomNav } from './components/layout/BottomNav';
 import { PageTransition } from './components/layout/PageTransition';
 import { CustomCursor } from './components/ui/CustomCursor';
@@ -23,6 +25,8 @@ const Trophies = lazy(() => import('./pages/Trophies'));
 const ClubStats = lazy(() => import('./pages/ClubStats'));
 const Memories = lazy(() => import('./pages/Memories'));
 const Settings = lazy(() => import('./pages/Settings'));
+const DeleteAccount = lazy(() => import('./pages/DeleteAccount'));
+const Privacy = lazy(() => import('./pages/Privacy'));
 const Join = lazy(() => import('./pages/Join'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -37,6 +41,7 @@ export default function App() {
   useWebGLCheck();
 
   return (
+    <AuthProvider>
     <MotionConfig reducedMotion={getReducedMotion() ? 'always' : 'user'}>
       <Suspense fallback={null}><ScrollWorld /></Suspense>
       <GrainOverlay />
@@ -57,6 +62,8 @@ export default function App() {
             <Route path="/club" element={<ClubStats />} />
             <Route path="/memories" element={<Memories />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/delete-account" element={<DeleteAccount />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="/join" element={<Join />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
@@ -66,6 +73,8 @@ export default function App() {
       <Footer />
       <BottomNav />
       <NativeBridge />
+      <AuthGate>{null}</AuthGate>
     </MotionConfig>
+    </AuthProvider>
   );
 }

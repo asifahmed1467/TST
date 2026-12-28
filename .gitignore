@@ -14,3 +14,5 @@ dist-*
 .claude
 
 gradle-debug.log
+build.log
+sync.log

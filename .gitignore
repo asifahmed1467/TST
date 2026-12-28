@@ -7,6 +7,7 @@ raw-photos/*
 
 .vercel
 .env*
+!.env.example
 
 test-results
 playwright-report
@@ -16,3 +17,9 @@ dist-*
 gradle-debug.log
 build.log
 sync.log
+
+# release signing: never commit
+*.jks
+*.keystore
+keystore.properties
+store/signed/

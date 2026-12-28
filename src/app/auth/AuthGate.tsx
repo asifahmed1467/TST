@@ -96,19 +96,19 @@ function Forgot({ onBack }: { onBack: () => void }) {
   };
   if (step === 'code') {
     return (
-      <Shell title="New password" sub={`Enter the 6-digit code we emailed to ${email}`}>
+      <Shell title="New password" sub={`Enter the code we emailed to ${email}`}>
         <form onSubmit={reset} className="flex flex-col gap-3">
-          <input className={`${input} text-center text-2xl tracking-[0.5em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+          <input className={`${input} text-center text-2xl tracking-[0.3em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="••••••••" required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
           <input className={input} type="password" name="password" autoComplete="new-password" placeholder="New password (8+ characters)" required minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} />
           <Err msg={err} />
-          <button className={btn} disabled={busy || code.length !== 6}>{busy ? 'Saving…' : 'Set new password'}</button>
+          <button className={btn} disabled={busy || code.length < 6}>{busy ? 'Saving…' : 'Set new password'}</button>
         </form>
         <button type="button" className={link} onClick={onBack}>Back to log in</button>
       </Shell>
     );
   }
   return (
-    <Shell title="Forgot password" sub="We will email you a 6-digit code.">
+    <Shell title="Forgot password" sub="We will email you a code.">
       <form onSubmit={send} className="flex flex-col gap-3">
         <input className={input} type="email" name="email" autoComplete="username" inputMode="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Err msg={err} />
@@ -165,18 +165,18 @@ function Signup({ onLogin }: { onLogin: () => void }) {
 
   if (step === 'code') {
     return (
-      <Shell title="Check your email" sub={`We sent a 6-digit code to ${email}`}>
+      <Shell title="Check your email" sub={`We sent a code to ${email}`}>
         <form onSubmit={verify} className="flex flex-col gap-3">
-          <input className={`${input} text-center text-2xl tracking-[0.5em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" placeholder="••••••" required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+          <input className={`${input} text-center text-2xl tracking-[0.3em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={8} pattern="[0-9]{6,8}" placeholder="••••••••" required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
           <Err msg={err} />
-          <button className={btn} disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Confirm'}</button>
+          <button className={btn} disabled={busy || code.length < 6}>{busy ? 'Checking…' : 'Confirm'}</button>
         </form>
         <button type="button" className={link} onClick={resend}>Send the code again</button>
       </Shell>
     );
   }
   return (
-    <Shell title="Join TST Hub" sub="Confirm your email with a 6-digit code and you are in.">
+    <Shell title="Join TST Hub" sub="Confirm your email with the code we send you and you are in.">
       <form onSubmit={send} className="flex flex-col gap-3" autoComplete="on">
         <label className="text-sm text-text-mid" htmlFor="player">Which player are you?</label>
         <select id="player" className={input} value={slug} onChange={(e) => setSlug(e.target.value)} required>

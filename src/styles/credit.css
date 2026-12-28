@@ -112,3 +112,10 @@
 .mem-img{animation:mem-drift 16s ease-in-out infinite;will-change:transform}
 .mem-strip::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion:reduce){.mem-img{animation:none}}
+
+/* Wide tables on phones: first column stays visible while the rest scrolls sideways */
+.glass.overflow-x-auto table tr > :first-child{position:sticky;left:0;z-index:1;background:#0d0818;box-shadow:6px 0 10px -6px rgba(0,0,0,.7)}
+
+/* Group table: rank is narrow and the team name (2nd column) stays visible too */
+.glass.overflow-x-auto table.tbl-rank tr > :first-child{width:2.6rem;min-width:2.6rem}
+.glass.overflow-x-auto table.tbl-rank tr > :nth-child(2){position:sticky;left:2.6rem;z-index:1;background:#0d0818;box-shadow:6px 0 10px -6px rgba(0,0,0,.7);white-space:nowrap}

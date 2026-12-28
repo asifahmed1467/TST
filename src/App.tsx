@@ -4,6 +4,8 @@ import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { GrainOverlay } from './components/layout/GrainOverlay';
+import { getReducedMotion } from './hooks/useReducedMotion';
+import { NativeBridge } from './app/NativeBridge';
 import { BottomNav } from './components/layout/BottomNav';
 import { PageTransition } from './components/layout/PageTransition';
 import { CustomCursor } from './components/ui/CustomCursor';
@@ -20,6 +22,7 @@ const Tactics = lazy(() => import('./pages/Tactics'));
 const Trophies = lazy(() => import('./pages/Trophies'));
 const ClubStats = lazy(() => import('./pages/ClubStats'));
 const Memories = lazy(() => import('./pages/Memories'));
+const Settings = lazy(() => import('./pages/Settings'));
 const Join = lazy(() => import('./pages/Join'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -34,7 +37,7 @@ export default function App() {
   useWebGLCheck();
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={getReducedMotion() ? 'always' : 'user'}>
       <Suspense fallback={null}><ScrollWorld /></Suspense>
       <GrainOverlay />
       <CustomCursor />
@@ -53,6 +56,7 @@ export default function App() {
             <Route path="/trophies" element={<Trophies />} />
             <Route path="/club" element={<ClubStats />} />
             <Route path="/memories" element={<Memories />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="/join" element={<Join />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
@@ -61,6 +65,7 @@ export default function App() {
       </Suspense>
       <Footer />
       <BottomNav />
+      <NativeBridge />
     </MotionConfig>
   );
 }

@@ -221,7 +221,7 @@ function Group() {
       <SectionHeading id="group-title" eyebrow={`${groupTable.competition} • ${groupTable.group}`} title="Group table" />
       <div className="mt-8">
         <TableWrap label="Group table">
-          <table className="w-full min-w-[34rem] border-collapse">
+          <table className="tbl-rank w-full min-w-[34rem] border-collapse">
             <caption className="sr-only">{groupTable.competition}, {groupTable.group}</caption>
             <thead><tr>{['#', 'Team', 'P', 'W', 'D', 'L', 'GF', 'GA', 'GD', 'Pts'].map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr></thead>
             <tbody>

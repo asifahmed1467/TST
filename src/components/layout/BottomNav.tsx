@@ -15,6 +15,7 @@ const MORE = [
   { to: '/tactics', label: 'Tactics' },
   { to: '/trophies', label: 'Trophies' },
   { to: '/join', label: 'Join' },
+  { to: '/settings', label: 'Settings' },
 ] as const;
 
 /** App-style bottom bar for phones. Hidden from md up, where the top navbar is used. */
@@ -23,6 +24,12 @@ export function BottomNav() {
   const navigate = useNavigate();
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [pathname]);
+  useEffect(() => {
+    if (!more) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMore(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [more]);
   const moreActive = MORE.some((m) => pathname.startsWith(m.to));
   const item = 'relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold tracking-wide active:scale-95';
 
@@ -30,7 +37,7 @@ export function BottomNav() {
     <>
       <AnimatePresence>
         {more && (
-          <motion.div className="fixed inset-0 z-[84] md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMore(false)}>
+          <motion.div role="dialog" aria-label="More" className="fixed inset-0 z-[84] md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMore(false)}>
             <div className="absolute inset-0 bg-black/60" />
             <motion.ul
               className="absolute inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] rounded-3xl border border-white/15 bg-[#0b0716] p-2 shadow-[0_0_40px_rgba(124,58,237,0.4)]"

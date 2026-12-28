@@ -19,7 +19,7 @@ const APP_TABS = [
   { to: '/friendly', label: 'Friendly', icon: ico('M4 20V10M10 20V4M16 20v-7M22 20H2') },
 ] as const;
 const APP_MORE = [
-  { to: '/club', label: 'Club' }, { to: '/memories', label: 'Memories' },
+  { to: '/club', label: 'Club' }, { to: '/community', label: 'Community' }, { to: '/memories', label: 'Memories' },
   { to: '/tactics', label: 'Tactics' }, { to: '/trophies', label: 'Trophies' },
   { to: '/join', label: 'Join' }, { to: '/settings', label: 'Settings' },
 ] as const;

@@ -99,8 +99,8 @@ export function Navbar() {
               onClick={() => setOpen((o) => !o)}
             >
               <span aria-hidden className="relative block h-3 w-5">
-                <span className="absolute inset-x-0 top-0 h-[2px] rounded bg-text-hi transition-transform" style={{ transform: open ? 'translateY(5px) rotate(45deg)' : undefined, transitionDuration: 'var(--dur-micro)', transitionTimingFunction: 'var(--ease-aura)' }} />
-                <span className="absolute inset-x-0 bottom-0 h-[2px] rounded bg-text-hi transition-transform" style={{ transform: open ? 'translateY(-5px) rotate(-45deg)' : undefined, transitionDuration: 'var(--dur-micro)', transitionTimingFunction: 'var(--ease-aura)' }} />
+                <span className="absolute inset-x-0 top-0 h-[2px] rounded bg-text-hi" style={{ transform: open ? 'translateY(5px) rotate(45deg)' : undefined }} />
+                <span className="absolute inset-x-0 bottom-0 h-[2px] rounded bg-text-hi" style={{ transform: open ? 'translateY(-5px) rotate(-45deg)' : undefined }} />
               </span>
             </button>
           </div>

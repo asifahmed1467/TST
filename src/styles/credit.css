@@ -127,10 +127,13 @@ html.native{--sat:max(env(safe-area-inset-top,0px),1.75rem)}
 @media (min-width:768px){.nav-shell{margin-top:calc(var(--sat) + 1rem)}}
 
 /* Simple press feedback for the top-bar buttons: a quick scale, nothing that flashes. */
-.burger-btn,.press-btn{transition:transform .12s ease-out,background-color .15s,border-color .15s;-webkit-tap-highlight-color:transparent;outline:none}
-.burger-btn:active,.press-btn:active{transform:scale(.88)}
+.burger-btn,.press-btn{transition:none!important;-webkit-tap-highlight-color:transparent;outline:none}
 .burger-btn:focus-visible,.press-btn:focus-visible{outline:2px solid var(--aura-2);outline-offset:2px}
 
 /* While a full-screen menu or photo viewer is open, stop painting the 3D scene behind it: the Android WebView
    dropped the overlay for a frame now and then while the canvas kept redrawing, which looked like a blink. */
 html.overlay-open canvas{visibility:hidden!important}
+
+/* In the Android app: no page fade-in and no top line on navigation. Pages simply switch. */
+html.native .route-in{animation:none}
+html.native .nav-line{display:none}

@@ -1,7 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { NavLink } from 'react-router-dom';
-import { dur, easeBezier } from '@/motion/tokens';
 import { ClubWordmark } from '@/components/ui/ClubWordmark';
 import { NAV_LINKS } from './navLinks';
 
@@ -57,31 +55,21 @@ export function MobileMenu({ open, onClose }: Props) {
   }, [open, onClose]);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
+    <>
+    {open && (
+        <div
           ref={dialog}
           id="mobile-menu"
           role="dialog"
           aria-modal="true"
           aria-label="Site menu"
           className="fixed inset-0 z-[80] flex min-h-[100dvh] flex-col justify-center bg-[#07040f] bg-[radial-gradient(120%_80%_at_80%_0%,#1b0e3d_0%,#07040f_60%)] px-6 sm:px-8"
-          initial={{ x: '100%' }}
-          animate={{ x: 0 }}
-          exit={{ x: '100%' }}
-          transition={{ duration: 0.28, ease: easeBezier.aura as unknown as number[] }}
         >
                     <div aria-hidden className="mb-8"><ClubWordmark text="short" crestSize={44} wordClassName="text-4xl" /></div>
           <nav aria-label="Mobile">
             <ul className="flex flex-col gap-3">
               {NAV_LINKS.map((l, i) => (
-                <motion.li
-                  key={l.to}
-                  initial={{ x: -48, opacity: 0, scale: 0.96 }}
-                  animate={{ x: 0, opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, x: 24 }}
-                  transition={{ duration: dur.reveal, delay: 0.12 + i * 0.07, ease: easeBezier.aura as unknown as number[] }}
-                >
+                <li key={l.to}>
                   <NavLink
                     to={l.to}
                     end={l.to === '/'}
@@ -90,7 +78,7 @@ export function MobileMenu({ open, onClose }: Props) {
                       onClose();
                     }}
                     className={({ isActive }) =>
-                      `group relative flex min-h-14 items-center gap-4 overflow-hidden rounded-2xl border px-5 py-3 font-display text-xl font-extrabold uppercase tracking-[0.14em] text-white transition-colors active:scale-[0.98] ${
+                      `group relative flex min-h-14 items-center gap-4 overflow-hidden rounded-2xl border px-5 py-3 font-display text-xl font-extrabold uppercase tracking-[0.14em] text-white ${
                         isActive
                           ? 'border-[color:var(--aura-2)] bg-[linear-gradient(90deg,rgba(124,58,237,0.55),rgba(6,182,212,0.35))] shadow-[0_0_24px_rgba(124,58,237,0.5)]'
                           : 'border-white/15 bg-white/[0.07]'
@@ -99,16 +87,15 @@ export function MobileMenu({ open, onClose }: Props) {
                   >
                     <span aria-hidden className="font-mono text-xs font-bold tracking-widest text-[color:var(--aura-2)]">0{i + 1}</span>
                     <span className="flex-1 [text-shadow:0_0_14px_rgba(167,139,250,0.7)]">{l.label}</span>
-                    <span aria-hidden className="text-lg text-[color:var(--aura-2)] transition-transform group-active:translate-x-1">→</span>
-                    <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-white/20 blur-md [animation:menu-sheen_3.2s_ease-in-out_infinite]" style={{ animationDelay: `${i * 0.35}s` }} />
+                    <span aria-hidden className="text-lg text-[color:var(--aura-2)]">→</span>
                   </NavLink>
-                </motion.li>
+                </li>
               ))}
             </ul>
           </nav>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }
 

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T06:53:25.590Z",
+  "updatedAt": "2026-12-29T19:52:59.694Z",
   "cobeg": {
     "source": "https://cobegbd.com/club/1145/",
     "club": {
@@ -358,14 +358,14 @@
       "id": 165,
       "name": "The Scouts Of Titans",
       "district": "Naogaon",
-      "matches": 103,
+      "matches": 104,
       "wins": 65,
       "draws": 13,
-      "losses": 25,
+      "losses": 26,
       "motm": 34,
       "gf": 1846,
-      "ga": 1221,
-      "gd": 625,
+      "ga": 1242,
+      "gd": 604,
       "yellow": 5,
       "red": 1
     },
@@ -414,7 +414,7 @@
       },
       "affan-raiyan-siddiqui": {
         "profileId": 14770,
-        "rank": 4052,
+        "rank": 4054,
         "m": 8,
         "w": 3,
         "d": 0,
@@ -428,7 +428,7 @@
       },
       "bijoy-ghosh-roy": {
         "profileId": 11235,
-        "rank": 1337,
+        "rank": 1339,
         "m": 27,
         "w": 10,
         "d": 6,
@@ -456,7 +456,7 @@
       },
       "ankon-peter-gomes": {
         "profileId": 15439,
-        "rank": 4574,
+        "rank": 4575,
         "m": 1,
         "w": 1,
         "d": 0,
@@ -498,7 +498,7 @@
       },
       "ashikul-haque-ashike": {
         "profileId": 9670,
-        "rank": 1562,
+        "rank": 1564,
         "m": 16,
         "w": 8,
         "d": 3,
@@ -526,7 +526,7 @@
       },
       "sayeed-al-masum": {
         "profileId": 14502,
-        "rank": 3359,
+        "rank": 3360,
         "m": 7,
         "w": 3,
         "d": 1,
@@ -554,7 +554,7 @@
       },
       "shariful-islam": {
         "profileId": 14257,
-        "rank": 3711,
+        "rank": 3710,
         "m": 10,
         "w": 2,
         "d": 3,
@@ -638,7 +638,7 @@
       },
       "sayeem-ahammed": {
         "profileId": 1653,
-        "rank": 1602,
+        "rank": 1604,
         "m": 22,
         "w": 10,
         "d": 1,
@@ -652,7 +652,7 @@
       },
       "sabab": {
         "profileId": 13640,
-        "rank": 1689,
+        "rank": 1690,
         "m": 12,
         "w": 6,
         "d": 4,
@@ -666,7 +666,7 @@
       },
       "kabir-ahamed-sajib": {
         "profileId": 2509,
-        "rank": 483,
+        "rank": 484,
         "m": 50,
         "w": 21,
         "d": 12,
@@ -722,7 +722,7 @@
       },
       "naimur-rashid-rafi": {
         "profileId": 13519,
-        "rank": 4148,
+        "rank": 4150,
         "m": 4,
         "w": 2,
         "d": 0,

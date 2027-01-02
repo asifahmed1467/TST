@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2027-01-01T19:44:29.373Z",
+  "updatedAt": "2027-01-02T05:48:29.592Z",
   "cobeg": {
     "source": "https://cobegbd.com/club/1145/",
     "club": {
       "name": "The Scouts Of Titans",
-      "rank": 50,
+      "rank": 51,
       "matches": 4473,
       "wins": 1994,
       "draws": 676,
@@ -400,7 +400,7 @@
       },
       "tamim-talha-saad": {
         "profileId": 15150,
-        "rank": 14013,
+        "rank": 14014,
         "m": 1,
         "w": 0,
         "d": 0,
@@ -694,7 +694,7 @@
       },
       "md-faisal-rb": {
         "profileId": 9254,
-        "rank": 14222,
+        "rank": 14223,
         "m": 4,
         "w": 0,
         "d": 1,
